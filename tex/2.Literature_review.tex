@@ -10,6 +10,8 @@ Securing patient data within the Internet of Medical Things has attracted resear
 \subsection{Access Control and Encryption in IoMT}
 \label{sec:subsection_211}
 
+Ciphertext-policy attribute-based encryption was first formalised by Bethencourt et al., who introduced a scheme in which ciphertexts are associated with policies over attributes and users hold keys whose attributes must satisfy the policy to permit decryption~\cite{bethencourt2007cpabe}. This foundational construction established the expressive access-control model that subsequent IoMT-focused schemes have built upon.
+
 Ding et al.\ present a blockchain-enhanced framework for anonymous data sharing in 6G-enabled smart healthcare, with distributed key generation and policy hiding~\cite{ding2026badsabe}. Blockchain smart contracts share the key generation through Newton interpolation, so the scheme does not rely on a central trusted authority. CP-ABE policy hiding is paired with anonymous authentication, which means a user accessing data reveals neither the structure of the access policy nor their own identity. It is specifically designed to accommodate the overlapping and evolving role assignments typical of healthcare environments and reports lower computational cost than comparable data-sharing schemes.
 
 Liang et al.\ propose a complementary access control scheme for smart healthcare that couples CP-ABE with privacy-preserving authentication and a flexible key revocation mechanism, enabling access rights to be efficiently withdrawn without requiring re-encryption of stored data~\cite{liang2024access}. This research solves a known limitation of CP-ABE with respect to healthcare; it does not exploit contextual information when assessing credentials. Consequently, even if an access attempt exhibits highly unusual behaviour, if the relevant attributes have not been revoked then a session will be decrypted.
@@ -93,7 +95,36 @@ Table~\ref{tab:demo_table} summarises the nine representative works reviewed in 
 \section{Critical Analysis and Research Gaps}
 \label{sec:section_CriticalAnalysis}
 
-\textbf{Static cryptographic access control.} As outlined above there are three areas that can be identified as requiring further work and all relate to the problem and questions set out in this thesis. Despite Ding et al.~\cite{ding2026badsabe} having developed one of the most advanced CP-ABE schemes to date for IoMT, it provides decryption access to any session that has the relevant attributes. There is no awareness of login activity and associated access risk within the encryption process. Consequently, an attacker that has gained someone’s credentials (for example a health professional) is able to access precisely the same information that the health professional can. Moreover, there is no defence at the data level to prevent decryption by an attacker.
+Table~\ref{tab:gap_analysis} maps the nine works reviewed above against four properties central to the approach proposed in this thesis. No existing work satisfies all four simultaneously, which defines the gap this thesis addresses.
+
+\begin{table}[htbp]
+\centering
+\caption{Gap analysis: coverage of key properties across related works.}
+\label{tab:gap_analysis}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Work} & \textbf{CP-ABE} & \textbf{Risk-Based} & \textbf{ML-Driven} & \textbf{Risk in Crypto} \\
+ & & \textbf{Auth.} & \textbf{Decision} & \textbf{Layer} \\
+\hline
+Ding et al.~\cite{ding2026badsabe}        & \checkmark & $\times$ & $\times$ & $\times$ \\
+Liang et al.~\cite{liang2024access}       & \checkmark & $\times$ & $\times$ & $\times$ \\
+Bharath Babu \& Jothi~\cite{bharathbabu2025zkp} & $\times$ & $\times$ & $\times$ & $\times$ \\
+Xu et al.\ (ASMR)~\cite{xu2025asmr}      & $\times$ & $\times$ & $\times$ & $\times$ \\
+Xu et al.\ (PQ-CLSCL)~\cite{xu2025pqclscl} & $\times$ & $\times$ & $\times$ & $\times$ \\
+Mavhemwa et al.~\cite{mavhemwa2025naivebayes} & $\times$ & \checkmark & \checkmark & $\times$ \\
+Freeman et al.~\cite{freeman2016you}      & $\times$ & \checkmark & \checkmark & $\times$ \\
+Ullah et al.~\cite{ullah2025interpretable}& $\times$ & $\times$ & \checkmark & $\times$ \\
+Anjum et al.~\cite{anjum2025blockchain}   & $\times$ & $\times$ & \checkmark & $\times$ \\
+Saleem et al.~\cite{saleem2025ml}         & $\times$ & $\times$ & \checkmark & $\times$ \\
+\hline
+\textbf{This thesis}                       & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Static cryptographic access control.} The first gap concerns static cryptographic access control. Ding et al.~\cite{ding2026badsabe} propose one of the strongest recent CP-ABE schemes for IoMT, yet it grants decryption rights to any session holding the required attributes, regardless of the context of the request. The encryption layer has no awareness of login behaviour or access risk. A credential stolen from a healthcare worker therefore opens exactly what the worker’s own key opens, and nothing at the data layer stops the attacker from decrypting.
 
 \textbf{Authentication that stops at the login boundary.} ASMR~\cite{xu2025asmr} and PQ-CLSCL~\cite{xu2025pqclscl} both give reliable assurance of identity and data integrity, but only up to the point of authentication. After a session is admitted, neither scheme has any say over what it can decrypt. A stolen credential with a valid signature therefore passes every check, exactly as the legitimate owner's would.
 
@@ -104,6 +135,8 @@ The methodology developed in the present thesis to address this gap, covering th
 
 \section{Summary of the Chapter}
 \label{sec:section_LitSum}
+
+Several trends emerge from the literature reviewed in this chapter. Cryptographic access control for IoMT is moving towards distributed trust: recent schemes such as that of Ding et al.\ replace central authorities with blockchain-based key generation, and policy hiding is becoming a standard requirement. Authentication research is shifting toward post-quantum security, with lattice-based designs such as PQ-CLSCL replacing classical constructions in anticipation of quantum-capable adversaries. In the machine learning thread, interpretability has become a prominent concern: Ullah et al.\ integrate SHAP and LIME alongside their detection model, reflecting growing clinical demand for explainable security decisions. Across all three threads, however, work remains siloed: cryptographic schemes do not incorporate risk signals, and risk models do not propagate their outputs to the encryption layer.
 
 This chapter has reviewed the most recent literature on cryptographic access control for IoMT, using the scheme of Ding et al.\ as the primary reference for assessing what CP-ABE can and cannot achieve in practice. Authentication schemes for IoMT were examined and found, without exception, to treat authentication as a one-time binary decision with no subsequent influence over the decryption layer. Machine learning approaches to IoMT security were surveyed and shown to produce accurate and adaptive decisions, yet none carries those decisions into the encryption layer where data is protected. Three specific research gaps were identified across these threads, each directly connected to the problem statement, research questions, and objectives of the present thesis. The methodology developed to address these gaps is presented in the following chapter.
 % subsection subsection_222 (end)
