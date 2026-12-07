@@ -82,12 +82,6 @@ S.~Bharath~Babu and K.~R. Jothi, ``A secure framework for privacy-preserving
   multi-tenant cloud environments,'' \emph{IEEE Access}, vol.~13, pp.
   8439--8455, 2025.
 
-\bibitem[Saleem et~al.(2025)Saleem, Raza, Hammoudeh, and
-  Holderbaum]{saleem2025ml}
-J.~Saleem, U.~Raza, M.~Hammoudeh, and W.~Holderbaum, ``Machine
-  learning-enhanced attribute-based authentication for secure {IoT} access
-  control,'' \emph{Sensors}, vol.~25, no.~9, p. 2779, 2025.
-
 \bibitem[Mavhemwa et~al.(2025)Mavhemwa, Zennaro, Nsengiyumva, and
   Nzanywayingoma]{mavhemwa2025naivebayes}
 P.~M. Mavhemwa, M.~Zennaro, P.~Nsengiyumva, and F.~Nzanywayingoma, ``Na\"{i}ve
@@ -99,5 +93,11 @@ P.~M. Mavhemwa, M.~Zennaro, P.~Nsengiyumva, and F.~Nzanywayingoma, ``Na\"{i}ve
 R.~Nowrozy, K.~Ahmed, and H.~Wang, ``{GPT}, ontology, and {CAABAC}: A
   tripartite personalized access control model anchored by compliance, context
   and attribute,'' \emph{{PLOS ONE}}, vol.~20, no.~1, p. e0310553, 2025.
+
+\bibitem[Saleem et~al.(2025)Saleem, Raza, Hammoudeh, and
+  Holderbaum]{saleem2025ml}
+J.~Saleem, U.~Raza, M.~Hammoudeh, and W.~Holderbaum, ``Machine
+  learning-enhanced attribute-based authentication for secure {IoT} access
+  control,'' \emph{Sensors}, vol.~25, no.~9, p. 2779, 2025.
 
 \end{thebibliography}
