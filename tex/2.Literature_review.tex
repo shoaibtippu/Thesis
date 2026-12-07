@@ -1,4 +1,4 @@
-%!TEX root = ../thesis-1 Mids.tex
+﻿%!TEX root = ../thesis-1 Mids.tex
 \chapter{Literature Review} % (fold)
 \label{cha:_literature_review}
 
@@ -25,13 +25,12 @@ foundations of the thesis to the machine learning methods it uses.
 \label{sec:abe-foundations}
 ABE grew out of the fuzzy identity-based encryption of Sahai and Waters, in which data
 encrypted for one set of attributes can be decrypted by any key whose attributes overlap with
-it sufficiently \cite{sahai2005fuzzy}. Goyal et al. turned this idea into key-policy ABE
+it sufficiently~\cite{sahai2005fuzzy}. Goyal et al. turned this idea into key-policy ABE
 (KP-ABE), where the access policy is placed in the user's key and the ciphertext is labelled
-with attributes \cite{goyal2006kpabe}. Bethencourt et al. reversed this arrangement in
+with attributes~\cite{goyal2006kpabe}. Bethencourt et al. reversed this arrangement in
 ciphertext-policy ABE (CP-ABE): the data owner attaches the policy to the ciphertext, and
-users hold keys for their attributes \cite{bethencourt2007cpabe}. Waters later gave an
-expressive and efficient CP-ABE construction with security proofs under standard assumptions
-\cite{waters2011cpabe}.
+users hold keys for their attributes~\cite{bethencourt2007cpabe}. Waters later gave an
+expressive and efficient CP-ABE construction with security proofs under standard assumptions~\cite{waters2011cpabe}.
 
 CP-ABE is the variant used in most healthcare schemes, because it lets the data owner, not the
 key authority, decide who may read each record. Its access decision, however, depends only on
@@ -41,11 +40,11 @@ the attributes in a key, and this property carries over to the IoMT schemes revi
 \label{sec:access-iomt}
 Li et al. were among the first to apply ABE to medical data, using multi-authority ABE so that
 patients could share personal health records in the cloud while keeping key management
-scalable \cite{li2013phr}. More recent schemes add decentralisation, revocation and privacy to
+scalable~\cite{li2013phr}. More recent schemes add decentralisation, revocation and privacy to
 this foundation.
 
 Ding et al. present a blockchain-enhanced framework for anonymous data sharing in 6G-enabled
-smart healthcare \cite{ding2026badsabe}. Key generation is shared among blockchain smart
+smart healthcare~\cite{ding2026badsabe}. Key generation is shared among blockchain smart
 contracts through Newton interpolation, so the scheme does not rely on a central trusted
 authority. CP-ABE policy hiding is combined with anonymous authentication, so a user accessing
 data reveals neither the policy structure nor their identity, and the authors report lower
@@ -53,9 +52,9 @@ computational cost than comparable schemes. However, the access decision remains
 a key satisfies the ciphertext policy, decryption succeeds whether the request comes from a
 known hospital workstation or an unknown device in another country.
 
-Liang et al. propose PAFR-ABE, an access control scheme for smart healthcare that combines
+Liang et al. propose PAFR-ABE (Privacy-preserving Authentication and Flexible Revocation ABE), an access control scheme for smart healthcare that combines
 CP-ABE with privacy-preserving authentication based on an aggregate signature and with
-flexible key revocation \cite{liang2024access}. Revocation lets access rights be withdrawn
+flexible key revocation~\cite{liang2024access}. Revocation lets access rights be withdrawn
 without re-encrypting stored data, which addresses a known weakness of CP-ABE in healthcare.
 Revocation, however, responds to keys that are lost or withdrawn, not to unusual use of a
 valid key, so a session whose attributes have not been revoked can still decrypt data however
@@ -63,7 +62,7 @@ suspicious the login is.
 
 Bharath Babu and Jothi propose a framework for privacy-preserving analytics on healthcare
 records hosted in multi-tenant clouds, combining zero-knowledge proofs (ZKPs) with a
-blockchain audit layer \cite{bharathbabu2025zkp}. The ZKPs let a party prove that a
+blockchain audit layer~\cite{bharathbabu2025zkp}. The ZKPs let a party prove that a
 computation over encrypted health data is correct without exposing the records, and the
 blockchain keeps a tamper-evident log of every query. The framework controls which computations
 may run on the data, but, as in the schemes above, its authorisation policy is static and does
@@ -74,11 +73,10 @@ not consider the context in which a credential is presented.
 A small group of schemes brings dynamic information into CP-ABE itself, and these are the
 closest prior approaches to this thesis. Arfaoui et al. propose context-aware adaptive remote
 access for IoT applications, embedding contextual conditions in the CP-ABE access structure so
-that decryption requires both the right attributes and the right context
-\cite{arfaoui2020context}. Ghosh et al. propose CASE, a context-aware security scheme that
+that decryption requires both the right attributes and the right context~\cite{arfaoui2020context}. Ghosh et al. propose CASE, a context-aware security scheme that
 learns users' contextual attributes and uses them for attribute-based access in IoT-enabled
-environments \cite{ghosh2022case}. Zheng et al. combine CP-ABE with a trust degree that is
-computed through classification and recommendation in edge computing \cite{zheng2022trust}.
+environments~\cite{ghosh2022case}. Zheng et al. combine CP-ABE with a trust degree that is
+computed through classification and recommendation in edge computing~\cite{zheng2022trust}.
 
 These schemes show that dynamic attributes can be enforced cryptographically. None of them,
 however, derives the dynamic attribute from a model of login risk, applies sensitivity-tiered
@@ -89,13 +87,12 @@ position of this thesis relative to this line of work.
 \subsection{Authentication in IoMT}
 \label{sec:auth-iomt}
 Xu et al. propose ASMR, a sequential multi-signer ring signature scheme in which patients and
-clinicians co-sign electronic health records (EHRs) from within separate anonymous rings
-\cite{xu2025asmr}. The scheme provides both anonymity and traceability without a central
+clinicians co-sign electronic health records (EHRs) from within separate anonymous rings~\cite{xu2025asmr}. The scheme provides both anonymity and traceability without a central
 trusted party, is proved secure in the random oracle model, and needs less computation and
 communication than earlier ring signature schemes.
 
 In a second scheme, Xu et al. propose PQ-CLSCL, a post-quantum certificateless signcryption
-scheme with linkability for the IoMT \cite{xu2025pqclscl}. Its security rests on the Module
+scheme with linkability for the IoMT~\cite{xu2025pqclscl}. Its security rests on the Module
 Learning With Errors (MLWE) lattice problem, so it resists quantum attacks, which matters
 because medical records are kept for many years. Because the scheme is certificateless, no
 authority holds a copy of a user's private key, which avoids the key escrow problem of
@@ -109,7 +106,7 @@ a request from key material alone. The linkability check of PQ-CLSCL reacts only
 messages, so an attacker who sends a new message with a stolen credential passes every check.
 
 Mavhemwa et al. take a risk-adaptive approach with a Na\"ive Bayes-based continuous
-authentication prototype for young IoMT users on Android devices \cite{mavhemwa2025naivebayes}.
+authentication prototype for young IoMT users on Android devices~\cite{mavhemwa2025naivebayes}.
 At each authentication event, the model weighs risk and trust using smartwatch biometrics,
 device characteristics, network conditions, location, user habits and demographic factors, and
 then selects the most suitable authenticator. The prototype shows that adaptive authentication
@@ -122,27 +119,26 @@ attributes.
 \label{sec:rba}
 Risk-adaptive access control uses the estimated risk of a request to decide access. Cheng et
 al. propose Fuzzy MLS, which quantifies the risk of each access from the gap between a
-subject's clearance and an object's sensitivity and allows access within a risk budget
-\cite{cheng2007fuzzymls}. Atlam et al. review later risk-based access control models and
+subject's clearance and an object's sensitivity and allows access within a risk budget~\cite{cheng2007fuzzymls}. Atlam et al. review later risk-based access control models and
 identify context, resource sensitivity, action severity and user history as the main risk
-factors \cite{atlam2020rbac}. More recently, Begovic et al. couple a machine learning
+factors~\cite{atlam2020rbac}. More recently, Begovic et al. couple a machine learning
 classifier with mandatory access control in SELinux to permit or deny encryption operations in
-real time, as a defence against ransomware \cite{begovic2026ransomware}. These models make
+real time, as a defence against ransomware~\cite{begovic2026ransomware}. These models make
 their decision in a policy or operating system layer, outside the encryption that protects the
 data.
 
 RBA applies the same idea at login. Freeman et al. propose a statistical model that scores a
 login by comparing features such as the IP address, autonomous system number and user agent
 with the user's own history and with the global population, so that values common overall but
-new for the user raise the risk \cite{freeman2016you}. Wiefling et al. found that major online
-services, including Google and Amazon, already use RBA \cite{wiefling2019wild}, and that users
+new for the user raise the risk~\cite{freeman2016you}. Wiefling et al. found that major online
+services, including Google and Amazon, already use RBA~\cite{wiefling2019wild}, and that users
 perceive RBA as more usable than equivalent two-factor authentication and more secure than
-password-only authentication \cite{wiefling2020usability}. In a long-term study of a large
+password-only authentication~\cite{wiefling2020usability}. In a long-term study of a large
 online service with 3.3 million users and 31.3 million login attempts, they grouped risk scores
 into low, medium and high levels, requested re-authentication for risky logins, and proposed a
-machine learning method for tuning RBA configurations \cite{wiefling2023pump}. They also
+machine learning method for tuning RBA configurations~\cite{wiefling2023pump}. They also
 released a synthesised dataset of over 33 million login attempts that preserves the
-characteristics of the original data \cite{wiefling2022rbadataset}. This dataset and the
+characteristics of the original data~\cite{wiefling2022rbadataset}. This dataset and the
 Freeman et al. model provide, respectively, the training data and the baseline for the risk
 model in this thesis.
 
@@ -152,29 +148,29 @@ score has no effect on what an admitted session can decrypt.
 
 \subsection{Machine Learning for Security in IoMT}
 \label{sec:ml-iomt}
-Ullah et al. develop an interpretable threat detection framework that combines a GAN, which
-synthesises samples for under-represented attack classes, with a BiLSTM that models temporal
-attack patterns \cite{ullah2025interpretable}. SHAP and LIME explanations make each detection
-decision understandable to clinical users. Evaluated on established IoMT benchmark datasets,
-the framework detects attacks accurately on heavily imbalanced data, a problem that this thesis
-also faces.
+Ullah et al. develop an inter\-pre\-ta\-ble threat detection framework that uses a GAN to
+syn\-the\-sise samples for under-represented attack classes and a BiLSTM to model temporal
+attack patterns~\cite{ullah2025interpretable}. SHAP and LIME explanations make each detection
+decision understandable to clinical staff. Evaluated on established IoMT benchmark datasets,
+the framework detects attacks accurately on heavily im\-bal\-anced data, a problem that this
+thesis also faces.
 
 Anjum et al. couple a Random Forest classifier with a blockchain-based access control layer
-for healthcare IoT \cite{anjum2025blockchain}. The classifier analyses access patterns and
+for healthcare IoT~\cite{anjum2025blockchain}. The classifier analyses access patterns and
 flags behaviour that suggests misuse, and each detected anomaly triggers an update of the
-blockchain-enforced access policy. The system detects anomalies accurately with low latency,
+block\-chain-en\-forced access policy. The system detects anomalies accurately with low latency,
 which shows that ML-driven dynamic access control is feasible in healthcare IoT.
 
-Nowrozy et al. propose a tripartite access control model for EHRs that combines a Generative
-Pre-trained Transformer (GPT) for policy inference, an ontology for context extraction, and
-context-aware attribute-based access control (CAABAC) \cite{nowrozy2025caabac}. Access depends
-on a user's role attributes and on the compliance and situational context of each request. The
-model, however, works at the policy decision layer: it decides whether access should be
-allowed but does not place the risk assessment in the key material, so the restriction can be
-bypassed if the policy layer is bypassed or misconfigured.
+Nowrozy et al. propose a tri\-partite access control model for EHRs that combines a
+Generative Pre-trained Trans\-former (GPT) for policy infer\-ence, an ontology for context
+extrac\-tion, and con\-text-aware at\-tribute-based access control (CAABAC)~\cite{nowrozy2025caabac}.
+Access depends on a user's role attributes and on the com\-pliance and sit\-u\-ation\-al
+context of each request. The model works at the policy decision layer: it decides whether
+access is permitted but does not embed the risk assessment in the key material, so the
+restriction can be bypassed if the policy layer is bypassed or mis\-con\-fig\-ured.
 
 Saleem et al. propose the SmartIoT hybrid machine learning model, the work closest to this
-thesis \cite{saleem2025ml}. It couples a Random Forest classifier with attribute-based
+thesis~\cite{saleem2025ml}. It couples a Random Forest classifier with attribute-based
 authentication for IoT access control, judging each request from user attributes, login
 patterns and behaviour, and reports 86\% authentication accuracy and 96\% recall at a response
 latency of 112~ms on low-power devices. The result shows that machine learning and
@@ -195,7 +191,7 @@ Table~\ref{tab:related-work} compares the fifteen works closest to this thesis w
 \clearpage
 \begin{landscape}
 \footnotesize
-\begin{longtable}{|L{0.6cm}|L{2.3cm}|L{2.6cm}|L{3.4cm}|L{2.4cm}|L{2.4cm}|L{3.2cm}|L{3.4cm}|}
+\begin{longtable}{|L{0.6cm}|L{2.3cm}|L{2.6cm}|L{3.4cm}|L{2.4cm}|L{2.4cm}|L{3.2cm}|L{3.15cm}|}
 \caption{Comparison of the works closest to this thesis.}\label{tab:related-work}\\
 \hline
 \textbf{S.\ No.} & \textbf{Ref.\ / Year} & \textbf{Method(s)} & \textbf{Main Contribution} & \textbf{Features / Attributes} & \textbf{Dataset} & \textbf{Evaluation and Reported Results} & \textbf{Limitations} \\
@@ -211,47 +207,47 @@ Table~\ref{tab:related-work} compares the fifteen works closest to this thesis w
 \hline
 \endlastfoot
 % VERIFY result against paper
-1 & Ding et al.\ \cite{ding2026badsabe} / 2026 & CP-ABE, blockchain, distributed key generation & Decentralised key generation with hidden policies and anonymous authentication for 6G smart healthcare & Role and domain attributes; hidden policy & Simulation & Security proof; lower computation cost than compared schemes & A key that satisfies the policy always decrypts; access context not considered \\
+1 & Ding et al.~\cite{ding2026badsabe} / 2026 & CP-ABE, blockchain, distributed key generation & Decentralised key generation with hidden policies and anonymous authentication for 6G smart healthcare & Role and domain attributes; hidden policy & Simulation & Security proof; lower computation cost than compared schemes & A key that satisfies the policy always decrypts; access context not considered \\
 \hline
 % VERIFY result against paper
-2 & Liang et al.\ \cite{liang2024access} / 2024 & CP-ABE, aggregate signature, key revocation & Revocation without re-encrypting stored data, with privacy-preserving authentication & Role-based attributes & Simulation & Security analysis; revocation and computation cost & Revocation handles withdrawn keys, not unusual use of valid keys \\
+2 & Liang et al.~\cite{liang2024access} / 2024 & CP-ABE, aggregate signature, key revocation & Revocation without re-encrypting stored data, with privacy-preserving authentication & Role-based attributes & Simulation & Security analysis; revocation and computation cost & Revocation handles withdrawn keys, not unusual use of valid keys \\
 \hline
 % VERIFY result against paper
-3 & Bharath Babu and Jothi \cite{bharathbabu2025zkp} / 2025 & ZKP, blockchain audit layer & Verifiable analytics on shared cloud health records with a tamper-evident audit trail & Encrypted health records & Cloud simulation & Security proof; scalability; efficiency & Controls which computations run, not who reads the data; static policy \\
+3 & Bharath Babu and Jothi~\cite{bharathbabu2025zkp} / 2025 & ZKP, blockchain audit layer & Verifiable analytics on shared cloud health records with a tamper-evident audit trail & Encrypted health records & Cloud simulation & Security proof; scalability; efficiency & Controls which computations run, not who reads the data; static policy \\
 \hline
 % VERIFY result against paper
-4 & Arfaoui et al.\ \cite{arfaoui2020context} / 2020 & CP-ABE with contextual conditions & Context-aware adaptive remote access for IoT applications & Role and contextual attributes & Simulation & Security analysis; computation and communication cost & Context rules fixed in advance; no login risk; not medical \\
+4 & Arfaoui et al.~\cite{arfaoui2020context} / 2020 & CP-ABE with contextual conditions & Context-aware adaptive remote access for IoT applications & Role and contextual attributes & Simulation & Security analysis; computation and communication cost & Context rules fixed in advance; no login risk; not medical \\
 \hline
 % VERIFY result against paper
-5 & Ghosh et al.\ (CASE) \cite{ghosh2022case} / 2022 & Context learning with attribute-based access & Learned contextual attributes for attribute-based access in IoT-enabled society & Contextual attributes & Simulation & Security analysis; overhead & Context not derived from login risk; no sensitivity tiers \\
+5 & Ghosh et al.\ (CASE)~\cite{ghosh2022case} / 2022 & Context learning with attribute-based access & Learned contextual attributes for attribute-based access in IoT-enabled society & Contextual attributes & Simulation & Security analysis; overhead & Context not derived from login risk; no sensitivity tiers \\
 \hline
 % VERIFY result against paper
-6 & Zheng et al.\ \cite{zheng2022trust} / 2022 & CP-ABE with trust degree & Trust degree from classification and recommendation enforced in CP-ABE at the edge & Behaviour-based trust & Simulation & Security analysis; computation cost & Trust is not login risk; no RBA baseline; not medical \\
+6 & Zheng et al.~\cite{zheng2022trust} / 2022 & CP-ABE with trust degree & Trust degree from classification and recommendation enforced in CP-ABE at the edge & Behaviour-based trust & Simulation & Security analysis; computation cost & Trust is not login risk; no RBA baseline; not medical \\
 \hline
 % VERIFY result against paper
-7 & Xu et al.\ (ASMR) \cite{xu2025asmr} / 2025 & Sequential multi-signer ring signature & Anonymous co-signing of EHRs across patient and clinician rings & Role-based identity & Synthetic & Computation, communication and storage cost & Verifies who signed a record; no control over who reads it \\
+7 & Xu et al.\ (ASMR)~\cite{xu2025asmr} / 2025 & Sequential multi-signer ring signature & Anonymous co-signing of EHRs across patient and clinician rings & Role-based identity & Synthetic & Computation, communication and storage cost & Verifies who signed a record; no control over who reads it \\
 \hline
 % VERIFY result against paper
-8 & Xu et al.\ (PQ-CLSCL) \cite{xu2025pqclscl} / 2025 & Lattice-based certificateless signcryption & Post-quantum signcryption with linkability against replay in the IoMT & Lattice-based identity credentials & Synthetic IoMT & Security proof; computation and communication cost & Detects replayed messages, not suspicious new sessions \\
+8 & Xu et al.\ (PQ-CLSCL)~\cite{xu2025pqclscl} / 2025 & Lattice-based certificateless signcryption & Post-quantum signcryption with linkability against replay in the IoMT & Lattice-based identity credentials & Synthetic IoMT & Security proof; computation and communication cost & Detects replayed messages, not suspicious new sessions \\
 \hline
-9 & Mavhemwa et al.\ \cite{mavhemwa2025naivebayes} / 2025 & Na\"{i}ve Bayes risk and trust scoring & Continuous adaptive authentication for young IoMT users & Smartwatch biometrics, device, network, location, habits & Android prototype with users & False rejection rate 19\% & Risk ends at authentication; no effect on decryption \\
-\hline
-% VERIFY result against paper
-10 & Freeman et al.\ \cite{freeman2016you} / 2016 & Statistical likelihood model & Login risk scoring from the user's and the global feature history & IP address, ASN, user agent & Real login data from a large online service & Detection of attack logins at low false positive rates & Statistical model only; decision ends at login \\
+9 & Mavhemwa et al.~\cite{mavhemwa2025naivebayes} / 2025 & Na\"{i}ve Bayes risk and trust scoring & Continuous adaptive authentication for young IoMT users & Smartwatch biometrics, device, network, location, habits & Android prototype with users & False rejection rate 19\% & Risk ends at authentication; no effect on decryption \\
 \hline
 % VERIFY result against paper
-11 & Wiefling et al.\ \cite{wiefling2023pump} / 2023 & RBA with the Freeman model; ML for configuration tuning & Long-term evaluation of RBA on a large online service; synthesised dataset released & IP address, ASN, user agent, time & 3.3M users, 31.3M login attempts & Re-authentication rates and attack blocking at low, medium and high risk & Risk only triggers re-authentication; no data-layer enforcement \\
+10 & Freeman et al.~\cite{freeman2016you} / 2016 & Statistical likelihood model & Login risk scoring from the user's and the global feature history & IP address, ASN, user agent & Real login data from a large online service & Detection of attack logins at low false positive rates & Statistical model only; decision ends at login \\
 \hline
 % VERIFY result against paper
-12 & Ullah et al.\ \cite{ullah2025interpretable} / 2026 & GAN, BiLSTM, SHAP and LIME & Interpretable threat detection for the IoMT & Network traffic features & IoMT benchmark datasets & F1 and AUC; accurate detection on imbalanced data & Detection only; no access control or cryptographic link \\
+11 & Wiefling et al.~\cite{wiefling2023pump} / 2023 & RBA with the Freeman model; ML for configuration tuning & Long-term evaluation of RBA on a large online service; synthesised dataset released & IP address, ASN, user agent, time & 3.3M users, 31.3M login attempts & Re-authentication rates and attack blocking at low, medium and high risk & Risk only triggers re-authentication; no data-layer enforcement \\
 \hline
 % VERIFY result against paper
-13 & Anjum et al.\ \cite{anjum2025blockchain} / 2025 & Random Forest, blockchain & Anomaly detection that triggers blockchain policy updates for healthcare IoT & Access patterns, behaviour & Healthcare IoT simulation & High accuracy at low latency & Admitted sessions not constrained cryptographically \\
+12 & Ullah et al.~\cite{ullah2025interpretable} / 2026 & GAN, BiLSTM, SHAP and LIME & Interpretable threat detection for the IoMT & Network traffic features & IoMT benchmark datasets & F1 and AUC; accurate detection on imbalanced data & Detection only; no access control or cryptographic link \\
 \hline
 % VERIFY result against paper
-14 & Nowrozy et al.\ \cite{nowrozy2025caabac} / 2025 & GPT, ontology, CAABAC & Policy inference with context-aware attribute-based access control for EHRs & Role attributes; compliance and situational context & EHR access scenarios & Accuracy of policy decisions & Decision at the policy layer; bypassed if that layer is bypassed \\
+13 & Anjum et al.~\cite{anjum2025blockchain} / 2025 & Random Forest, blockchain & Anomaly detection that triggers blockchain policy updates for healthcare IoT & Access patterns, behaviour & Healthcare IoT simulation & High accuracy at low latency & Admitted sessions not constrained cryptographically \\
 \hline
-15 & Saleem et al.\ \cite{saleem2025ml} / 2025 & Random Forest, attribute-based authentication & Hybrid ML model that admits or rejects IoT sessions & User attributes, login patterns, behaviour & IoT simulation & Accuracy 86\%, precision 88\%, recall 96\%, latency 112~ms & Admitted sessions decrypt freely; generic IoT, not medical \\
+% VERIFY result against paper
+14 & Nowrozy et al.~\cite{nowrozy2025caabac} / 2025 & GPT, ontology, CAABAC & Policy inference with context-aware attribute-based access control for EHRs & Role attributes; compliance and situational context & EHR access scenarios & Accuracy of policy decisions & Decision at the policy layer; bypassed if that layer is bypassed \\
+\hline
+15 & Saleem et al.~\cite{saleem2025ml} / 2025 & Random Forest, attribute-based authentication & Hybrid ML model that admits or rejects IoT sessions & User attributes, login patterns, behaviour & IoT simulation & Accuracy 86\%, precision 88\%, recall 96\%, latency 112~ms & Admitted sessions decrypt freely; generic IoT, not medical \\
 \hline
 \textbf{16} & \textbf{This Thesis} & \textbf{LightGBM risk model, CP-ABE} & \textbf{Login risk level embedded as a CP-ABE attribute in short-lived session keys} & \textbf{Login context, user history} & \textbf{Synthesised RBA dataset ($>$33M attempts); Synthea records} & \textbf{AUC, attack block rate, false challenge rate, cryptographic cost} & \textbf{Risk assessed at login only; an attacker who reproduces the user's login context may receive a low-risk key} \\
 \hline
@@ -274,21 +270,21 @@ Table~\ref{tab:gap-analysis} maps all fifteen related works against six properti
 \hline
 \textbf{Work} & \makecell{\textbf{ABE-}\\\textbf{based}} & \makecell{\textbf{Dynamic}\\\textbf{Risk}\\\textbf{Attribute}} & \makecell{\textbf{Login Risk}\\\textbf{Scoring}} & \makecell{\textbf{ML-}\\\textbf{Driven}} & \makecell{\textbf{Risk in}\\\textbf{Crypto}\\\textbf{Layer}} & \makecell{\textbf{Medical}\\\textbf{Domain}} \\
 \hline
-Ding et al.\ \cite{ding2026badsabe}             & \cmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
-Liang et al.\ \cite{liang2024access}            & \cmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
-Bharath Babu \& Jothi \cite{bharathbabu2025zkp} & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
-Arfaoui et al.\ \cite{arfaoui2020context}       & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark \\
-Ghosh et al.\ (CASE) \cite{ghosh2022case}       & \cmark & \cmark & \xmark & \cmark & \xmark & \xmark \\
-Zheng et al.\ \cite{zheng2022trust}             & \cmark & \cmark & \xmark & \cmark & \xmark & \xmark \\
-Xu et al.\ (ASMR) \cite{xu2025asmr}            & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
-Xu et al.\ (PQ-CLSCL) \cite{xu2025pqclscl}     & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
-Mavhemwa et al.\ \cite{mavhemwa2025naivebayes}  & \xmark & \xmark & \cmark & \cmark & \xmark & \cmark \\
-Freeman et al.\ \cite{freeman2016you}           & \xmark & \xmark & \cmark & \xmark & \xmark & \xmark \\
-Wiefling et al.\ \cite{wiefling2023pump}        & \xmark & \xmark & \cmark & (\cmark)$^{a}$ & \xmark & \xmark \\
-Ullah et al.\ \cite{ullah2025interpretable}     & \xmark & \xmark & \xmark & \cmark & \xmark & \cmark \\
-Anjum et al.\ \cite{anjum2025blockchain}        & \xmark & \xmark & \xmark & \cmark & \xmark & \cmark \\
-Nowrozy et al.\ \cite{nowrozy2025caabac}        & \cmark & \cmark & \xmark & \cmark & \xmark & \cmark \\
-Saleem et al.\ \cite{saleem2025ml}              & \xmark & \xmark & \xmark & \cmark & \xmark & \xmark \\
+Ding et al.~\cite{ding2026badsabe}             & \cmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+Liang et al.~\cite{liang2024access}            & \cmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+Bharath Babu \& Jothi~\cite{bharathbabu2025zkp} & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+Arfaoui et al.~\cite{arfaoui2020context}       & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark \\
+Ghosh et al.\ (CASE)~\cite{ghosh2022case}       & \cmark & \cmark & \xmark & \cmark & \xmark & \xmark \\
+Zheng et al.~\cite{zheng2022trust}             & \cmark & \cmark & \xmark & \cmark & \xmark & \xmark \\
+Xu et al.\ (ASMR)~\cite{xu2025asmr}            & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+Xu et al.\ (PQ-CLSCL)~\cite{xu2025pqclscl}     & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+Mavhemwa et al.~\cite{mavhemwa2025naivebayes}  & \xmark & \xmark & \cmark & \cmark & \xmark & \cmark \\
+Freeman et al.~\cite{freeman2016you}           & \xmark & \xmark & \cmark & \xmark & \xmark & \xmark \\
+Wiefling et al.~\cite{wiefling2023pump}        & \xmark & \xmark & \cmark & (\cmark)$^{a}$ & \xmark & \xmark \\
+Ullah et al.~\cite{ullah2025interpretable}     & \xmark & \xmark & \xmark & \cmark & \xmark & \cmark \\
+Anjum et al.~\cite{anjum2025blockchain}        & \xmark & \xmark & \xmark & \cmark & \xmark & \cmark \\
+Nowrozy et al.~\cite{nowrozy2025caabac}        & \cmark & \cmark & \xmark & \cmark & \xmark & \cmark \\
+Saleem et al.~\cite{saleem2025ml}              & \xmark & \xmark & \xmark & \cmark & \xmark & \xmark \\
 \hline
 \textbf{This Thesis}                            & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \hline
@@ -298,11 +294,11 @@ Saleem et al.\ \cite{saleem2025ml}              & \xmark & \xmark & \xmark & \cm
 {\footnotesize $^{a}$~Machine learning is used to tune the RBA configuration, not to score logins.}
 \end{table}
 
-\paragraph{Static cryptographic access control.} Every CP-ABE scheme reviewed in this chapter grants decryption to any session holding the required attributes. Ding et al.\ combine CP-ABE with distributed key generation and policy hiding \cite{ding2026badsabe}, and Liang et al.\ extend CP-ABE with privacy-preserving revocation \cite{liang2024access}; both give strong cryptographic guarantees about who may hold a key, but they make no distinction between a key used by the legitimate holder and the same key used by an attacker who stole it. The context- and trust-aware schemes of Arfaoui et al., Ghosh et al.\ and Zheng et al.\ move closer by embedding dynamic attributes in the access structure \cite{arfaoui2020context,ghosh2022case,zheng2022trust}, yet none of them derives the dynamic attribute from an ML-scored login risk or evaluates the scheme against an RBA baseline. No reviewed CP-ABE scheme makes the encryption layer aware of the conditions under which a credential is being presented.
+\paragraph{Static cryptographic access control.} Every CP-ABE scheme reviewed in this chapter grants decryption to any session holding the required attributes. Ding et al.\ combine CP-ABE with distributed key generation and policy hiding~\cite{ding2026badsabe}, and Liang et al.\ extend CP-ABE with privacy-preserving revocation~\cite{liang2024access}; both give strong cryptographic guarantees about who may hold a key, but they make no distinction between a key used by the legitimate holder and the same key used by an attacker who stole it. The context- and trust-aware schemes of Arfaoui et al., Ghosh et al.\ and Zheng et al.\ move closer by embedding dynamic attributes in the access structure~\cite{arfaoui2020context,ghosh2022case,zheng2022trust}, yet none of them derives the dynamic attribute from an ML-scored login risk or evaluates the scheme against an RBA baseline. No reviewed CP-ABE scheme makes the encryption layer aware of the conditions under which a credential is being presented.
 
-\paragraph{Authentication that stops at the login boundary.} Authentication schemes give reliable assurance of identity but make a one-time binary decision. ASMR and PQ-CLSCL both give strong identity and data-origin guarantees in the IoMT, but their decision ends at the message: once a session is admitted, neither scheme has any influence over what it may decrypt \cite{xu2025asmr,xu2025pqclscl}. RBA systems, including the Freeman et al.\ model and the Wiefling et al.\ deployment, challenge risky logins with an additional factor, but a login that passes is then admitted with the full rights of the account \cite{freeman2016you,wiefling2023pump}. The risk score has no subsequent effect on the data layer.
+\paragraph{Authentication that stops at the login boundary.} Authentication schemes give reliable assurance of identity but make a one-time binary decision. ASMR and PQ-CLSCL both give strong identity and data-origin guarantees in the IoMT, but their decision ends at the message: once a session is admitted, neither scheme has any influence over what it may decrypt~\cite{xu2025asmr,xu2025pqclscl}. RBA systems, including the Freeman et al.\ model and the Wiefling et al.\ deployment, challenge risky logins with an additional factor, but a login that passes is then admitted with the full rights of the account~\cite{freeman2016you,wiefling2023pump}. The risk score has no subsequent effect on the data layer.
 
-\paragraph{ML risk scoring without an established RBA baseline.} Machine learning has been applied to security decisions in the IoMT, covering threat detection, policy inference and access control \cite{ullah2025interpretable,anjum2025blockchain,nowrozy2025caabac,saleem2025ml}. The adaptive authentication prototype of Mavhemwa et al.\ applies Na\"ive Bayes for continuous risk assessment in the IoMT \cite{mavhemwa2025naivebayes}. None of these studies compares a machine learning model against the statistical RBA model of Freeman et al.\ on a large-scale login dataset. Whether a learned model identifies credential-misuse attempts more accurately than the statistical baseline, on the same data, has not been established in the reviewed literature.
+\paragraph{ML risk scoring without an established RBA baseline.} Machine learning has been applied to security decisions in the IoMT, covering threat detection, policy inference and access control~\cite{ullah2025interpretable,anjum2025blockchain,nowrozy2025caabac,saleem2025ml}. The adaptive authentication prototype of Mavhemwa et al.\ applies Na\"ive Bayes for continuous risk assessment in the IoMT~\cite{mavhemwa2025naivebayes}. None of these studies compares a machine learning model against the statistical RBA model of Freeman et al.\ on a large-scale login dataset. Whether a learned model identifies credential-misuse attempts more accurately than the statistical baseline, on the same data, has not been established in the reviewed literature.
 
 \paragraph{Dynamic CP-ABE without login-risk integration.} The context- and trust-aware CP-ABE schemes show that a dynamic attribute can be enforced inside a ciphertext policy, but none of them derives that attribute from the risk of the login that presented the credential. Embedding a machine learning risk level as a CP-ABE attribute in a short-lived session key would make the encryption layer risk-aware, so that a high-risk session cannot decrypt sensitive records even if its static role attributes satisfy the policy. Doing so introduces the additional cost of session-key reissue whenever the risk level changes, and this cost relative to static CP-ABE has not been measured.
 

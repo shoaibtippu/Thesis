@@ -27,7 +27,7 @@
 S.~Wiefling, P.~R. J{\o}rgensen, S.~Thunem, and L.~Lo~Iacono, ``Pump up
   password security! {Evaluating} and enhancing risk-based authentication on a
   real-world large-scale online service,'' \emph{ACM Transactions on Privacy
-  and Security}, vol.~26, no.~1, p.~6, 2023.
+  and Security}, vol.~26, no.~1, 2023, art. no. 6.
 
 \bibitem[Freeman et~al.(2016)Freeman, Jain, D{\"u}rmuth, Biggio, and
   Giacinto]{freeman2016you}
@@ -110,20 +110,20 @@ S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model
 M.~Anjum, N.~Kraiem, H.~Min, A.~K. Dutta, Y.~I. Daradkeh, and S.~Shahab,
   ``Opportunistic access control scheme for enhancing {IoT}-enabled healthcare
   security using blockchain and machine learning,'' \emph{Scientific Reports},
-  vol.~15, no.~1, p. 7589, 2025.
+  vol.~15, no.~1, 2025, art. no. 7589.
 
 \bibitem[Mavhemwa et~al.(2025)Mavhemwa, Zennaro, Nsengiyumva, and
   Nzanywayingoma]{mavhemwa2025naivebayes}
 P.~M. Mavhemwa, M.~Zennaro, P.~Nsengiyumva, and F.~Nzanywayingoma, ``Na\"{i}ve
   {Bayes} based {Android} adaptive user authentication prototype for young
   {Internet of Medical Things} users,'' \emph{IET Communications}, vol.~19,
-  no.~1, p. e70082, 2025.
+  no.~1, 2025, art. no. e70082.
 
 \bibitem[Saleem et~al.(2025)Saleem, Raza, Hammoudeh, and
   Holderbaum]{saleem2025ml}
 J.~Saleem, U.~Raza, M.~Hammoudeh, and W.~Holderbaum, ``Machine
   learning-enhanced attribute-based authentication for secure {IoT} access
-  control,'' \emph{Sensors}, vol.~25, no.~9, p. 2779, 2025.
+  control,'' \emph{Sensors}, vol.~25, no.~9, 2025, art. no. 2779.
 
 \bibitem[Liang et~al.(2024)Liang, Liu, and Ning]{liang2024access}
 X.~Liang, Y.~Liu, and J.~Ning, ``An access control scheme with
@@ -194,7 +194,7 @@ T.~Ghosh, A.~Roy, S.~Misra, and N.~S. Raghuwanshi, ``{CASE}: A context-aware
 \bibitem[Zheng et~al.(2022)Zheng, Chen, and He]{zheng2022trust}
 W.~Zheng, B.~Chen, and D.~He, ``An adaptive access control scheme based on
   trust degrees for edge computing,'' \emph{Computer Standards \& Interfaces},
-  vol.~82, p. 103640, 2022.
+  vol.~82, 2022, art. no. 103640.
 
 \bibitem[Cheng et~al.(2007)Cheng, Rohatgi, Keser, Karger, Wagner, and
   Reninger]{cheng2007fuzzymls}
@@ -207,7 +207,7 @@ P.-C. Cheng, P.~Rohatgi, C.~Keser, P.~A. Karger, G.~M. Wagner, and A.~S.
   Alenezi]{atlam2020rbac}
 H.~F. Atlam, M.~A. Azad, M.~O. Alassafi, A.~A. Alshdadi, and A.~Alenezi,
   ``Risk-based access control model: A systematic literature review,''
-  \emph{Future Internet}, vol.~12, no.~6, p. 103, 2020.
+  \emph{Future Internet}, vol.~12, no.~6, 2020, art. no. 103.
 
 \bibitem[Begovic et~al.(2026)Begovic, Al-Ali, and
   Malluhi]{begovic2026ransomware}
@@ -232,6 +232,6 @@ S.~Wiefling, M.~D{\"u}rmuth, and L.~Lo~Iacono, ``More than just good passwords?
 \bibitem[Nowrozy et~al.(2025)Nowrozy, Ahmed, and Wang]{nowrozy2025caabac}
 R.~Nowrozy, K.~Ahmed, and H.~Wang, ``{GPT}, ontology, and {CAABAC}: A
   tripartite personalized access control model anchored by compliance, context
-  and attribute,'' \emph{{PLOS ONE}}, vol.~20, no.~1, p. e0310553, 2025.
+  and attribute,'' \emph{{PLOS ONE}}, vol.~20, no.~1, 2025, art. no. e0310553.
 
 \end{thebibliography}
