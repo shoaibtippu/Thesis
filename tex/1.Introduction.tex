@@ -7,14 +7,14 @@
 
 Healthcare industry is heavily reliant upon the use of networked technologies. Patients use wearable monitoring devices, implantable sensors, and remote diagnostic technologies that transmit real-time patient data to hospitals, clinicians, and cloud-based platforms. These connected technologies form what is referred to as the Internet of Medical Things (IoMT) and are central to providing contemporary patient care. Although there has been significant growth in the IoMT, there remains one major issue that the healthcare industry has yet to address: protecting the data transmitted across these systems from individuals who do not possess authorised access.
 
-The most common attack on these systems uses stolen credentials. An attacker with a healthcare worker's login details can sign in without breaking through any defences. Conventional access control cannot distinguish the legitimate owner of a credential from an impostor, because it verifies only the credential and not the person presenting it or the context of the request. Once authenticated, the session gains full access to whatever the credential holder is authorised to decrypt. A stolen login therefore gives an attacker the same view of patient records as the legitimate clinician, including diagnoses, medication histories, and mental health information.
+Stolen credentials are one of the leading ways attackers gain access to organisations: in the 2025 Verizon Data Breach Investigations Report, they were the most common initial access vector, involved in 22\% of breaches \cite{verizon2025dbir}, and they remain a recurring cause of healthcare breaches \cite{verizon2026dbir}. An attacker with a healthcare worker's login details can sign in without breaking through any defences. Conventional access control cannot distinguish the legitimate owner of a credential from an impostor, because it verifies only the credential and not the person presenting it or the context of the request. Once authenticated, the session gains full access to whatever the credential holder is authorised to decrypt. A stolen login therefore gives an attacker the same view of patient records as the legitimate clinician, including diagnoses, medication histories, and mental health information.
 
 \subsection{Attribute-Based Encryption in IoMT} % (fold)
 \label{sec1.1.1}
 
 Ciphertext-policy attribute-based encryption (CP-ABE) is one of the more expressive cryptographic tools for protecting medical data. Rather than encrypting data to a single named recipient, CP-ABE encrypts it under a logical policy (for example, \texttt{Doctor AND Cardiology}), so that only users whose key attributes satisfy the policy can decrypt it. This maps well to healthcare access control, where multiple roles require overlapping data access and permissions change as patients move between departments and clinical staff rotate.
 
-Within IoMT, the most recent and directly relevant application of CP-ABE is the scheme of Ding et al.~\cite{ding2026badsabe}. The scheme presents a blockchain-enhanced framework for anonymous data sharing in 6G-enabled smart healthcare, with distributed key generation and policy hiding. Key generation is distributed across blockchain smart contracts, eliminating the dependence on a central trusted authority that is typical of traditional public key infrastructures. CP-ABE policy hiding is combined with anonymous authentication, ensuring that neither the access policy structure nor the user's identity is disclosed during data retrieval. The scheme is designed for the overlapping and frequently changing role assignments of modern hospital settings and is the most comprehensive recent work in this area; it serves as the primary cryptographic reference for this thesis.
+Within IoMT, the most recent and directly relevant application of CP-ABE is the scheme of Ding et al.~\cite{ding2026badsabe}. The scheme presents a blockchain-enhanced framework for anonymous data sharing in 6G-enabled smart healthcare, with distributed key generation and policy hiding. Key generation is distributed across blockchain smart contracts, eliminating the dependence on a central trusted authority that is typical of traditional public key infrastructures. CP-ABE policy hiding is combined with anonymous authentication, ensuring that neither the access policy structure nor the user's identity is disclosed during data retrieval. The scheme is designed for the overlapping and frequently changing role assignments of modern hospital settings and is among the most complete recent CP-ABE schemes for healthcare; it serves as the primary cryptographic reference for this thesis.
 
 The existing schemes nonetheless share a fundamental limitation with virtually all existing CP-ABE designs: the access decision is entirely static. Once a user possesses a key whose attributes satisfy the ciphertext policy, decryption is granted unconditionally. No consideration is given to whether the access attempt originates from a trusted hospital workstation or an unrecognised device in an unfamiliar location. A stolen credential carrying valid attributes will pass every verification step, indistinguishable from one used by its legitimate owner.
 
@@ -30,41 +30,47 @@ Xu et al.\ also proposed PQ-CLSCL, a post-quantum certificateless signcryption s
 
 A growing body of IoMT security research uses machine learning to automate access and threat decisions. Ullah et al.\ developed a threat detection model that pairs a generative adversarial network (GAN) for handling class imbalance with a bidirectional long short-term memory network (BiLSTM) for capturing temporal attack patterns, further augmenting the system with SHAP and LIME techniques to generate clinically interpretable explanations for each detection decision~\cite{ullah2025interpretable}. Anjum et al.\ took a complementary approach, coupling a Random Forest classifier with a blockchain-based access control layer to dynamically revise access permissions in response to observed user behaviour and access patterns~\cite{anjum2025blockchain}. Both systems deliver accurate, context-sensitive security decisions in IoMT; however, each operates exclusively at the detection or policy-decision layer with no influence on the encryption layer where data resides.
 
-Across all three research threads, the same gap emerges: no existing IoMT mechanism integrates a machine learning risk score into the CP-ABE access control layer, so the cryptographic protection of patient data cannot vary with the assessed trustworthiness of an access attempt.
+Across all three research threads, the same gap emerges: no existing IoMT mechanism integrates a machine learning risk score into the CP-ABE access control layer, so the cryptographic protection of patient data cannot vary with the assessed trustworthiness of an access attempt. Figure~\ref{fig:system-overview} gives an overview of the approach proposed in this thesis.
 
 % subsection (end)
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  box/.style={rectangle, draw=black!60, rounded corners=3pt,
-              text centered, text width=2.6cm, minimum height=1.1cm, font=\small},
-  arr/.style={-{Stealth[scale=0.8]}, thick, draw=black!55}
-]
-\node[box, fill=blue!8]    (login) at (0,0)      {Login Attempt\\\scriptsize IP, device,\\\scriptsize country, hour};
-\node[box, fill=gray!10]   (ml)    at (4.0,0)    {ML Risk Model\\\scriptsize LightGBM,\\\scriptsize XGBoost, IF};
-\node[box, fill=yellow!15] (risk)  at (8.0,0)    {Risk Level\\\scriptsize Low / Med / High};
-\coordinate (split) at (8.0,-1.4);
-\node[box, fill=green!12]  (key)   at (5.4,-3.0) {CP-ABE Key\\\scriptsize (Charm-Crypto)};
-\node[box, fill=red!10]    (deny)  at (10.6,-3.0){Access\\\scriptsize Denied};
-\node[box, fill=gray!10]   (data)  at (5.4,-5.4) {Patient Record\\\scriptsize Decrypted};
-\draw[arr] (login) -- (ml);
-\draw[arr] (ml)    -- (risk);
-\draw[arr] (risk.south) -- (split);
-\draw[arr] (split) -| (key.north);
-\draw[arr] (split) -| (deny.north);
-\draw[arr] (key)   -- (data);
-\node[font=\scriptsize] at (6.3,-1.4) {Low / Med};
-\node[font=\scriptsize] at (9.6,-1.4) {High};
-\end{tikzpicture}
-\caption{Proposed system overview: login-context features are scored by the ML risk model; a low or medium risk score yields a CP-ABE session key that decrypts the requested patient records, while a high risk score blocks access.}
-\label{fig:system_overview}
+  node distance=6mm and 8mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small,
+              minimum height=13mm, text width=26mm},
+  outbox/.style={draw, rounded corners=2pt, align=center, font=\small,
+              minimum height=12mm, text width=33mm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lab/.style={fill=white, font=\footnotesize, inner sep=1pt}]
+\node[box] (login) {Login attempt\\[1pt]\footnotesize IP, network,\\ \footnotesize device, time};
+\node[box, right=of login] (model) {ML risk model\\[1pt]\footnotesize (LightGBM)};
+\node[box, right=of model] (level) {Risk level\\[1pt]\footnotesize low, medium\\ \footnotesize or high};
+\node[box, right=of level] (key) {CP-ABE session key\\[1pt]\footnotesize role, department,\\ \footnotesize risk level};
+\draw[arr] (login) -- (model);
+\draw[arr] (model) -- (level);
+\draw[arr] (level) -- (key);
+\node[outbox, below=16mm of level] (med) {Routine records only\\[1pt]\footnotesize (vital signs)};
+\node[outbox, left=5mm of med] (low) {Routine and sensitive\\ records decrypted};
+\node[outbox, right=5mm of med] (high) {Access denied:\\ re-authentication};
+\draw[arr] (key.south) -- node[lab, pos=0.55] {Low} (low.north);
+\draw[arr] (key.south) -- node[lab, pos=0.55] {Medium} (med.north);
+\draw[arr] (key.south) -- node[lab, pos=0.55] {High} (high.north);
+\end{tikzpicture}%
+}
+\caption{Proposed system overview. The machine learning risk model scores each login from its
+context, and the resulting risk level is embedded as an attribute in the CP-ABE session key.
+A low-risk key decrypts routine and sensitive records, a medium-risk key decrypts routine
+records only, and a high-risk key decrypts nothing, so the user must re-authenticate.}
+\label{fig:system-overview}
 \end{figure}
 
 \section{Motivation}
 \label{sec:motivation}
 
-Stolen healthcare credentials give an attacker direct access to patient diagnoses, medication histories, and mental health records, which can be exploited for insurance fraud, targeted harm, or extortion. No mechanism currently deployed in IoMT prevents this exposure at the cryptographic layer. An attacker who obtains a healthcare worker's credentials gains the same decryption rights as the legitimate holder, regardless of how implausible the access context may be: a login from a foreign country on an unrecognised device at an unusual hour raises no barrier at the data layer. Detection systems can flag anomalies but cannot withhold data; cryptographic controls protect data but are blind to how credentials are being used.
+Stolen healthcare credentials give an attacker direct access to patient diagnoses, medication histories, and mental health records, which can be exploited for insurance fraud, targeted harm, or extortion. None of the IoMT access control schemes reviewed in this thesis prevents this exposure at the cryptographic layer. An attacker who obtains a healthcare worker's credentials gains the same decryption rights as the legitimate holder, regardless of how implausible the access context may be: a login from a foreign country on an unrecognised device at an unusual hour raises no barrier at the data layer. Detection systems can flag anomalies but cannot withhold data; cryptographic controls protect data but are blind to how credentials are being used.
 
 Embedding a login risk score as an attribute within a CP-ABE session key makes the encryption layer risk-aware. A session assessed as low-risk receives a key capable of decrypting sensitive medical records; one assessed as high-risk receives a restricted key that cannot access sensitive data, regardless of the credential's cryptographic validity. The protection sits on the encrypted data itself, so an attacker with a stolen credential cannot bypass it without also reproducing the legitimate user's login context. This thesis proposes, implements, and evaluates this system.
 
