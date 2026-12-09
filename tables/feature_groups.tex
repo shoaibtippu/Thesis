@@ -1,0 +1,20 @@
+% Compact version of tables/feature_list.tex (same 37 features, grouped).
+\begin{table}[!htbp]
+\centering
+\caption{The 37 login features in seven groups. Every per-user feature of a login is computed from the user's earlier logins only.}
+\label{tab:feature_list}
+\small\setstretch{1.0}
+\begin{tabular}{@{}l P{6.2cm} P{5.9cm}@{}}
+\toprule
+\textbf{Group} & \textbf{Features} & \textbf{Meaning} \\
+\midrule
+Novelty (10) & \texttt{new\_}country, region, city, asn, ip\_prefix, ip, browser, os, device; \texttt{n\_new} & 1 if the value was never used in the user's earlier logins; \texttt{n\_new} counts the flags set \\
+Familiarity (8) & \texttt{prev\_count\_} and \texttt{prev\_share\_} of country, asn, browser, device & Number and share of the user's earlier logins with the same value \\
+History (5) & \texttt{login\_index}, \texttt{is\_first\_login}, \texttt{hours\_since\_last}, \texttt{prev\_fail\_count\_24h}, \texttt{prev\_fail\_share} & Length of the history, time since the previous login and earlier failures \\
+Velocity (4) & \texttt{prev\_logins\_1h}, \texttt{prev\_logins\_24h}, \texttt{ip\_prev\_logins\_1h}, \texttt{prefix\_prev\_logins\_1h} & Logins of the user, and of any user from the same IP address or /24 prefix, in the preceding window \\
+Time (4) & \texttt{hour}, \texttt{weekday}, \texttt{hour\_sin}, \texttt{hour\_cos} & Hour of day (UTC) and day of week \\
+Context (3) & \texttt{region\_missing}, \texttt{city\_missing}, \texttt{device\_mobile} & Missing geolocation and mobile device flags \\
+Global rarity (3) & \texttt{global\_freq\_} country, asn, browser & Share of training logins with the same value \\
+\bottomrule
+\end{tabular}
+\end{table}

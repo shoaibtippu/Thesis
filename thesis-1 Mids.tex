@@ -66,9 +66,9 @@
 
 % Customising chapter headings - sectsty.pdf
 \usepackage{sectsty}
-\chapterfont{\Large\centering}
-\chaptertitlefont{\Large\centering}
-\subsubsectionfont{\large\centering}
+\chapterfont{\Large\raggedright}
+\chaptertitlefont{\Large\raggedright}
+\subsubsectionfont{\large\raggedright}
 \usepackage{algpseudocode}
 \usepackage{algorithm}
 % Hyperreferencing and citations
@@ -82,6 +82,20 @@
 }
 \usepackage{rotating}
 \usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}} % ragged-right paragraph column (no stretched spaces)
+% Layout: start float-only pages at the top, avoid single lines at page breaks
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 1fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\widowpenalty=10000
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\clubpenalty=10000
 \usepackage{pifont}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\cmark}{\ding{51}}
@@ -136,7 +150,7 @@
         \end{figure}
 			
 \Large{\textbf{SZABIST University, Islamabad}} \\[0.4cm]
-        \textbf {Fall, 2024}
+        \textbf {Fall, 2026}
     \end{titlepage}
 
     \newpage
@@ -151,29 +165,29 @@
     \large{\textbf{\centerline{\underline{THESIS AND DEFENSE APPROVAL FORM}}}} \\ [0.25cm]
     \normalsize{\textbf{The undersigned certify that they have read the following thesis, examined the defense, are satisfied with the overall exam performance and recommend the thesis to the Department of Computer Science, SZABIST University for acceptance:}}\\
     \noindent Dissertation Title:\\[2pt]
-    \uline{\textbf{A Machine Learning-Driven Attribute-Based Encryption Approach for Mitigating Credential}}\\
-    \uline{\textbf{Misuse in the Internet of Medical Things}}\\ \\
-    {\textbf{Submitted by: }\underline{Muhammad Shoaib Tippu}} \hspace{4cm}
+    \uline{\textbf{A Machine Learning-Driven Attribute-Based Encryption Approach for}}\\
+    \uline{\textbf{Mitigating Credential Misuse in the Internet of Medical Things}}\\[0.2cm]
+    {\textbf{Submitted by: }\underline{Muhammad Shoaib Tippu}} \hfill 
     {\textbf{Registration \# : 24101147}} \\
    \underline{Master of Science in Data Science}\\
-	\underline{Department of Computer Science} \\ [0.4cm]
-	{\underline{Dr. Maria Zuraiz}} \hspace{5.2cm} 	\line(1,0){210} \\
-	{Research Supervisor} \hspace{5cm} {Signature of the Research Supervisor}\\
- \scriptsize As supervisor, I endorse the transformative changes made by student in thesis incorporating the  valuable comments of external/internal examiners which reflect the desired standards of academic writing and understanding of the subject matter. \normalsize \\[0.4cm]
-    {\underline{Dr. Danish Mahmood}} \hspace{4.6cm} \line(1,0){210} \\
-	{Program Manager MSCS} \hspace{5.2cm} {Signature of the PM- MSCS}\\
+	\underline{Department of Computer Science} \\ [0.15cm]
+	{\underline{Dr. Maria Zuraiz}} \hfill  	\line(1,0){210} \\
+	{Research Supervisor} \hfill  {Signature of the Research Supervisor}\\
+ \scriptsize As supervisor, I endorse the transformative changes made by student in thesis incorporating the  valuable comments of external/internal examiners which reflect the desired standards of academic writing and understanding of the subject matter. \normalsize \\[0.15cm]
+    {\underline{Dr. Danish Mahmood}} \hfill  \line(1,0){210} \\
+	{Program Manager MSCS} \hfill  {Signature of the PM- MSCS}\\
  \scriptsize As Program Manager, I certify that the changes incorporated by the supervisor are satisfactory.
- \normalsize \\[0.4cm]
-		\underline{Dr. Tazeen Athar} \hspace{5.5cm} \line(1,0){210} \\
-	HOD, Department of Computer Science \hspace{3cm} Signature of the HOD (CS)\\
+ \normalsize \\[0.15cm]
+		\underline{Dr. Tazeen Athar} \hfill  \line(1,0){210} \\
+	HOD, Department of Computer Science \hfill  Signature of the HOD (CS)\\
 \scriptsize As Head of Department, I endorsed verification of Supervisor and Program Manager. \normalsize
-	\\[0.4cm]
-	\underline{Prof. Dr. Muhammad Usman} \hspace{3.5cm} \line(1,0){210} \\
-	Associate Dean,  \hspace{7cm} Signature of the Associate Dean\\
+	\\[0.15cm]
+	\underline{Prof. Dr. Muhammad Usman} \hfill  \line(1,0){210} \\
+	Associate Dean,  \hfill  Signature of the Associate Dean\\
  Faculty of Computing and Engineering Sciences\\
-\scriptsize As Associate Dean, I endorsed verification of Supervisor, Program Manager and HoD. \normalsize   \\[0.4cm] 
-	\underline{Mr. Khusro Pervaiz Khan} \hspace{4.3cm} \line(1,0){210} \\
-	Head of Campus,\hspace{8cm} Signature of the HOC. %\\SZABIST University, Islamabad% \hspace{5cm} Signature of the HOC
+\scriptsize As Associate Dean, I endorsed verification of Supervisor, Program Manager and HoD. \normalsize   \\[0.15cm] 
+	\underline{Mr. Khusro Pervaiz Khan} \hfill  \line(1,0){210} \\
+	Head of Campus,\hfill  Signature of the HOC. %\\SZABIST University, Islamabad% \hspace{5cm} Signature of the HOC
    
 
    %\newpage
@@ -236,7 +250,6 @@
     \item[MAC] Message Authentication Code
     \item[ML] Machine Learning
     \item[MLWE] Module Learning With Errors
-    \item[OS] Operating System
     \item[P95] 95th Percentile
     \item[PAFR-ABE] Privacy-preserving Authentication and Flexible Revocation ABE
     \item[PKCS] Public-Key Cryptography Standards
@@ -274,9 +287,9 @@
     \pdfbookmark[0]{Abstract}{abstract}
     \chapter*{Abstract}
     \markboth{}{}
-In the Internet of Medical Things (IoMT), a stolen credential that carries valid attributes can decrypt every patient record its owner can read. Ciphertext-policy attribute-based encryption (CP-ABE) decides access from key attributes alone, and risk-based authentication (RBA) assesses the context of a login but does not affect what the encryption layer allows. This thesis proposes a risk-adaptive CP-ABE framework that connects the two. A machine learning model scores each login from its context and the user's login history, the score is mapped to a low, medium or high risk level, and the level is embedded as an attribute in a short-lived CP-ABE session key. Records are encrypted under tiered policies that require a suitable risk level.
+In the Internet of Medical Things (IoMT), a stolen credential that carries valid attributes can decrypt every patient record its owner can read. Ciphertext-policy attribute-based encryption (CP-ABE) decides access from key attributes alone, and risk-based authentication (RBA) assesses the context of a login but does not affect what the encryption layer allows. This thesis links the two in a risk-adaptive CP-ABE framework. A machine learning model scores each login from its context and the user's login history, the score is mapped to a low, medium or high risk level, and the level is embedded as an attribute in a short-lived CP-ABE session key. Records are encrypted under tiered policies that require a suitable risk level.
 
-The risk model was trained on a user-level sample of 1,714,382 logins from the synthesised RBA dataset of Wiefling et al.\ and compared with the statistical RBA model of Freeman et al. The selected XGBoost model reached a test PR-AUC of 0.699 [0.685, 0.713], against 0.219 [0.210, 0.227] for the baseline, and detected 32.1\% of attacks at a 1\% false-positive rate, against 3.9\%. It was not significantly better on the 28 confirmed account takeovers. With 49,861 encrypted Synthea records, the framework kept 78.75\% of attack-IP sessions away from sensitive records, at a false challenge rate of 4.98\%, while static CP-ABE blocked none. Simulated careful misuse from ordinary networks was mostly rated low risk, and a statistical novelty score blocked more of it. On a laptop, a complete login took 28.9~ms at the median, against 2.7~ms for a static decryption, and reissuing keys only when the risk level changes required about 72 key generations per 1,000 logins. The results show that risk-adaptive keys enforce the risk decision exactly at moderate cost, and that their protection depends on how well the risk score covers each type of misuse.
+The risk model was trained on a user-level sample of 1,714,382 logins from the synthesised RBA dataset of Wiefling et al.\ and compared with the statistical RBA model of Freeman et al. The selected XGBoost model reached a test PR-AUC of 0.699 [0.685, 0.713], against 0.219 [0.210, 0.227] for the baseline, and detected 32.1\% of attacks at a 1\% false-positive rate, against 3.9\%. It was not significantly better on the 28 confirmed account takeovers. With 49,861 encrypted Synthea records, the framework kept 78.75\% of attack-IP sessions away from sensitive records, at a false challenge rate of 4.98\%, while static CP-ABE blocked none. Simulated careful misuse from ordinary networks was mostly rated low risk, and a statistical novelty score blocked more of it. On a laptop, a complete login took 28.9~ms at the median, against 2.7~ms for a static decryption, and reissuing keys only when the risk level changes required about 72 key generations per 1,000 logins. Risk-adaptive keys therefore enforce the risk decision exactly and at moderate cost, but they protect only against the kinds of misuse the risk score recognises.
 
     \textbf{Keywords ---} \textit{Attribute-Based Encryption, Credential Misuse, Internet of Medical Things, Machine Learning, Risk-Based Authentication}
 
