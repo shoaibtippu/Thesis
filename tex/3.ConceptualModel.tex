@@ -2,15 +2,15 @@
 \chapter{Conceptual Framework/Model} % (fold)
 \label{cha:framework}
 
-This chapter presents the proposed risk-adaptive CP-ABE framework and the methods used to build it. It first describes the proposed model and its system and threat model, then the data collection and preprocessing, and then each component of the framework in turn: the login features, the risk scoring models, the assignment of risk levels and the risk-adaptive CP-ABE scheme. The experimental setup, the evaluation methodology and the results are reported in Chapter~\ref{cha:results}.
+This chapter presents the proposed risk-adaptive CP-ABE framework and the methods by which it was built. It begins with the proposed model and its system and threat model, moves on to data collection and preprocessing, and then takes each component of the framework in turn: the login features, the risk scoring models, the assignment of risk levels and the risk-adaptive CP-ABE scheme. Chapter~\ref{cha:results} reports the experimental setup, the evaluation methodology and the results.
 
 %=====================================================================
 \section{Proposed Model}
 \label{sec:overview}
 
-The proposed framework is an access control approach in which the right to decrypt a patient record depends both on the user's attributes and on the assessed risk of the current login. A machine learning model scores every login from its context and the user's login history. The score is mapped to one of three risk levels, RISKLOW, RISKMEDIUM and RISKHIGH, and the level is written as an attribute into a short-lived CP-ABE session key. Records are encrypted under policies that require a suitable risk level, so a credential used from an unusual context receives a key that cannot decrypt sensitive data.
+This section gives an overview of the proposed framework and of the phases of the methodology. The framework is an access control approach in which the right to decrypt a patient record depends on the user's attributes and also on the assessed risk of the current login. A machine learning model scores every login from its context and the user's login history. The score is mapped to one of three risk levels, RISKLOW, RISKMEDIUM and RISKHIGH, and the level is written as an attribute into a short-lived CP-ABE session key. Records are encrypted under policies that require a suitable risk level, so a credential used from an unusual context receives a key that cannot decrypt sensitive data.
 
-Figure~\ref{fig:methodology} shows the methodology in five phases. Phase~1 prepares the login data. Phase~2 builds the risk model and compares it with a statistical risk-based authentication baseline, which answers RQ1. Phase~3 turns the model's score into risk levels. Phase~4 encrypts synthetic patient records under risk-aware policies and evaluates how often misused credentials are blocked and legitimate users are challenged, which answers RQ2. Phase~5 measures the computational cost of the scheme, which answers RQ3. All values in the figure, such as the sampling fraction, the split and the thresholds, are the settings that were actually run.
+Figure~\ref{fig:methodology} shows the methodology in five phases. Phase~1 prepares the login data. Phase~2 builds the risk model and compares it with a statistical risk-based authentication baseline to answer RQ1. Phase~3 turns the model's score into risk levels. In Phase~4 synthetic patient records are encrypted under risk-aware policies, and the evaluation counts how often misused credentials are blocked and how often legitimate users are challenged; this addresses RQ2. Phase~5 measures the computational cost of the scheme for RQ3. The values shown in the figure, such as the sampling fraction, the split and the thresholds, are the settings used in the experiments.
 
 \begin{figure}[!htbp]
 \centering
@@ -19,12 +19,12 @@ Figure~\ref{fig:methodology} shows the methodology in five phases. Phase~1 prepa
 \label{fig:methodology}
 \end{figure}
 
-The same test users are used in all three evaluations, and the thresholds and policies are fixed before any test result is seen.
+All three evaluations use the same test users, and the thresholds and policies are fixed before any test result is seen.
 
 \subsection{System and Threat Model}
 \label{sec:system-threat}
 
-This section defines the parties in the proposed system, the attacker it is designed to stop and the assumptions on which its security rests.
+This section defines the parties in the proposed system and the attacker it is meant to stop, and then states the assumptions on which its security depends.
 
 \subsubsection{Entities}
 \label{sec:entities}
@@ -69,14 +69,14 @@ The system has five entities, shown in Figure~\ref{fig:system-model}.
 \subsubsection{Threat Model}
 \label{sec:threat-model}
 
-The attacker holds a valid clinician credential that was stolen, phished or reused from another breach. The attacker logs in from their own context, that is, from their own network and device, and tries to decrypt patient records. This is the credential-misuse threat stated in Section~\ref{sec:problemstatement}.
+The attacker holds a valid clinician credential obtained by theft, by phishing or from an earlier breach. Logging in from their own context, that is, from their own network and device, the attacker tries to decrypt patient records. This is the credential-misuse threat stated in Section~\ref{sec:problemstatement}.
 
-The following are out of scope. A compromised key authority could issue any key and defeat every policy. A malicious insider who uses their own account in their usual context looks like a legitimate user to any context-based method. Side-channel attacks on the devices or on the cryptographic implementation are not considered. Network-layer attacks on the login service and denial of service are also outside the scope, in line with Section~\ref{sec:scope}.
+Several threats fall outside the scope of this thesis. A compromised key authority could issue any key and defeat every policy. A malicious insider who uses their own account in their usual context looks like a legitimate user to any context-based method. Side-channel attacks on the devices or on the cryptographic implementation are not considered. Network-layer attacks on the login service and denial of service are also outside the scope, in line with Section~\ref{sec:scope}.
 
 \subsubsection{Trust Assumptions}
 \label{sec:trust}
 
-The key authority is trusted to keep the master key secret and to issue keys only with the attributes it receives from the login service, and the risk engine is trusted to compute the risk level honestly. Session keys are short-lived: a key is valid for one session and is replaced when the user's risk level changes, so an old key is of no use after it expires. The record store and the network are not trusted, because they only handle ciphertexts.
+The key authority is trusted to keep the master key secret and to issue keys only with the attributes it receives from the login service, and the risk engine is trusted to compute the risk level honestly. Session keys are short-lived. Each key is valid for one session and is replaced whenever the user's risk level changes, so an old key cannot be used once it has expired. Neither the record store nor the network is trusted, since both handle ciphertexts only.
 
 %=====================================================================
 \section{Data Collection}
@@ -91,14 +91,14 @@ The login data are the synthesised risk-based authentication (RBA) dataset publi
 
 Each row is one login attempt with its IP address, country, region, city, autonomous system number (ASN), user agent (with operating system, browser and device type), pseudonymous user ID, timestamp, server-side round-trip time (RTT), login outcome and two labels. \emph{Is Attack IP} marks logins from IP addresses that appear in a known attacker dataset, and \emph{Is Account Takeover} (ATO) marks logins that the service's incident-response team identified as account takeovers.
 
-Three properties of the synthesis matter here. First, the global and per-user frequencies of the categorical values are preserved, but the values themselves were reassigned: countries were assigned at random, and ASNs, IP addresses, regions and cities were generated from them. Geographic and network patterns are therefore partly artefacts of the synthesis. Second, some ASNs and IP addresses are placeholders. Third, the RTT values were generated from the login outcome, so they encode whether the current login succeeded.
+The synthesis has three properties that affect how the data can be used in this thesis. First, the global and per-user frequencies of the categorical values are preserved, but the values themselves were reassigned: countries were assigned at random, and ASNs, IP addresses, regions and cities were generated from them. As a result, geographic and network patterns are in part artefacts of the synthesis. Second, some ASNs and IP addresses are placeholders. Third, the RTT values were generated from the login outcome, so they encode whether the current login succeeded.
 
 The label of login $i$ is positive if either flag is set:
 \begin{equation}
 y_i = \mathbb{1}\!\left[\,\mathit{attackIP}_i \lor \mathit{ATO}_i\,\right],
 \label{eq:label}
 \end{equation}
-where $\mathbb{1}[\cdot]$ is 1 when its argument is true and 0 otherwise. Attack-IP logins approximate an attacker who holds or tries credentials from attacker infrastructure, and account takeovers are confirmed cases of credential misuse. The ATO flag is also kept separately, so that account takeovers can be analysed on their own.
+where $\mathbb{1}[\cdot]$ is 1 when its argument is true and 0 otherwise. Attack-IP logins approximate an attacker who holds or tries credentials from attacker infrastructure, and account takeovers are confirmed cases of credential misuse. The ATO flag is kept as a separate column as well, so that account takeovers can be analysed on their own.
 
 \subsection{Synthetic Patient Records}
 \label{sec:synthea}
@@ -109,21 +109,21 @@ No public dataset links logins to medical records, so the records for RQ2 were g
 \section{Preprocessing}
 \label{sec:prep}
 
-This section describes the steps that turned the raw login data into a clean, leakage-free sample and divided it into training, validation and test sets. The reason for each decision is given with it.
+This section describes how the raw login data were turned into a clean, leakage-free sample and how that sample was divided into training, validation and test sets. Each decision is explained where it is described.
 
 \subsection{Audit and Parquet Conversion}
 \label{sec:audit}
 
-The 8.5\,GB CSV file was converted once to the columnar Parquet format with explicit data types, using streamed processing so that it never had to fit in memory. The audit then counted rows, users, IP addresses, duplicates, missing values and labels on the full data. It led to two decisions: the label of Equation~\eqref{eq:label} was fixed before any model was trained, and RTT was excluded from all features, because it is missing for 95.92\% of the logins and was generated from the login outcome.
+The 8.5\,GB CSV file was converted once to the columnar Parquet format with explicit data types, using streamed processing so that it never had to fit in memory. The audit then counted rows, users, IP addresses, duplicates, missing values and labels on the full data, and its findings led to two decisions: the label of Equation~\eqref{eq:label} was fixed before any model was trained, and RTT was excluded from all features, because it is missing for 95.92\% of the logins and was generated from the login outcome.
 
 \subsection{User-Level Sampling}
 \label{sec:sampling}
 
-The full dataset is too large to compute per-user history features on a laptop, so a sample was drawn. Whole users were sampled, never single rows, so that every sampled user keeps their complete login history. Without this, the history features of Section~\ref{sec:features} would describe a history with gaps.
+The full dataset is too large to compute per-user history features on a laptop, so a sample was drawn. Sampling was done on whole users and never on single rows, so every sampled user keeps their complete login history. If single rows had been sampled, the history features of Section~\ref{sec:features} would be computed over a history with gaps.
 
-One user ID accounts for 14,025,899 logins (44.9\% of all rows) and for more than half of all attack-IP logins, and has no ATO login. No real person has such a history; it is most likely a catch-all identifier for attempts against usernames that do not exist. Removing it raises the overall login success rate from 40.11\% to 72.73\%, which shows that this ID was dominated by failed attempts. History features are meaningless for such an ID, so users with more than 100,000 logins were excluded. This removed only this ID; the next-largest user has 70,028 logins.
+One user ID accounts for 14,025,899 logins (44.9\% of all rows) and for more than half of all attack-IP logins, and has no ATO login. No real person could have such a history, and the ID is most likely a catch-all identifier for attempts against usernames that do not exist. Removing it raises the overall login success rate from 40.11\% to 72.73\%, so most of the attempts under this ID had failed. History features are meaningless for such an ID, so users with more than 100,000 logins were excluded. Only this ID was removed by the rule, as the next-largest user has 70,028 logins.
 
-All 138 users with at least one ATO login were kept, because account takeovers are rare and each one matters for the analysis. A further 10\% of the remaining users was drawn at random (seed 42), stratified by whether the user has any attack-IP login. The resulting sample of 430,609 users and 1,714,382 logins has almost the same positive share and login success rate as the population it was drawn from (Chapter~\ref{cha:results}).
+All 138 users with at least one ATO login were kept, because account takeovers are rare and the analysis cannot afford to lose any of them. A further 10\% of the remaining users was drawn at random (seed 42), stratified by whether the user has any attack-IP login. The resulting sample of 430,609 users and 1,714,382 logins has almost the same positive share and login success rate as the population it was drawn from (Chapter~\ref{cha:results}).
 
 \subsection{Cleaning and Leakage Control}
 \label{sec:preprocessing}
@@ -137,12 +137,12 @@ Preprocessing cleaned and normalised the sampled logins in five steps.
 \item Exact duplicates were checked (none were found), and the rows were sorted by user and timestamp.
 \end{enumerate}
 
-\paragraph{Leakage rule.} A model input must be known at the moment of the login, before its outcome. Therefore, the labels, the outcome of the current login and the identifiers (user ID, IP address and timestamp) are never model inputs. The outcome of \emph{earlier} logins may be used, because it is known when the current login takes place. The same rule governs the features of the next section.
+\paragraph{Leakage rule.} Every model input must be known at the moment of the login, before its outcome. For this reason the labels, the outcome of the current login and the identifiers (user ID, IP address and timestamp) are never model inputs. The outcome of \emph{earlier} logins may be used, because it is known when the current login takes place. The features of the next section follow the same rule.
 
 \subsection{Data Split}
 \label{sec:split}
 
-The data were split by user and by time, so that no user appears in two sets and no model is trained on logins from the future. A split by user alone would let the model learn from a period that it is later tested on, and a split by time alone would let it see the test users' own behaviour during training.
+The data were split by user and by time, so that no user appears in two sets and no model is trained on logins from the future. Splitting by user alone would allow the model to learn from the period on which it is later tested, while splitting by time alone would expose it to the test users' own behaviour during training.
 
 First, users were shuffled with the seed 42 and assigned to the training, validation and test sets in the proportions 60\%, 20\% and 20\%. The shuffle was stratified by whether a user has an ATO login and whether they have an attack-IP login, so that every set receives users of both kinds. Second, a time cut $T$ was placed at the 70th percentile of all login timestamps in the clean sample:
 \begin{equation}
@@ -158,14 +158,14 @@ where $Q_q$ is the $q$-quantile and $\mathcal{D}$ the clean sample. With $U_{\ma
 \end{gathered}
 \label{eq:sets}
 \end{equation}
-Table~\ref{tab:split_design} summarises the design. Logins outside the three sets, such as a test user's logins before $T$, are not scored, but they still serve as history for the features, because that history is known at login time.
+Table~\ref{tab:split_design} summarises the design. Logins outside the three sets, such as a test user's logins before $T$, are not scored, but they are still used as history for the features, because that history is known at login time.
 
 \begin{table}[!htbp]
 \centering
 \caption{Design of the user and time split. The number of logins in each set is reported in Chapter~\ref{cha:results}.}
 \label{tab:split_design}
 \small\setstretch{1.0}
-\begin{tabular}{@{}l c l p{6.2cm}@{}}
+\begin{tabular}{@{}l c l P{6.2cm}@{}}
 \toprule
 \textbf{Set} & \textbf{Users} & \textbf{Period} & \textbf{Use} \\
 \midrule
@@ -177,13 +177,13 @@ Test users, full timeline & same as test & whole period & account-takeover analy
 \end{tabular}
 \end{table}
 
-All 141 ATO logins fall between February and early November 2020, so only eight lie after $T$, and only two of these are in the test set. The main RQ1 results therefore use the user and time split, and an additional account-takeover analysis evaluates the models on all logins of the test users, with ATO logins as positives and the same users' genuine logins as negatives. These users are never seen in training, but their logins overlap the training period in time, which is a caveat of this analysis. Moving $T$ to the median was rejected, because it would leave only 12 test ATO logins and less training data.
+All 141 ATO logins fall between February and early November 2020, so only eight lie after $T$, and only two of these are in the test set. The main RQ1 results therefore use the user and time split, and an additional account-takeover analysis evaluates the models on all logins of the test users, with ATO logins as positives and the same users' genuine logins as negatives. These users are never seen in training, although their logins overlap the training period in time, and this is a limitation of the analysis. Moving $T$ to the median was considered and rejected, because it would leave only 12 test ATO logins and less training data.
 
 %=====================================================================
 \section{Feature Engineering}
 \label{sec:features}
 
-Feature engineering turns each login and the user's earlier logins into numerical inputs for the risk models. Thirty-seven features in seven groups were computed (Table~\ref{tab:feature_list}). The first five groups describe the login relative to the user's own history and recent activity, and the last two describe the login context itself and how common it is across all users.
+This section describes how each login and the user's earlier logins are turned into numerical inputs for the risk models. Thirty-seven features in seven groups were computed (Table~\ref{tab:feature_list}). The first five groups describe the login relative to the user's own history and recent activity, and the last two describe the login context itself and how common it is across all users.
 
 \input{tables/feature_list}
 
@@ -199,19 +199,19 @@ The familiarity features count and share the user's earlier logins with the same
 \mathit{prevshare}_k(i) = \frac{\mathit{prevcount}_k(i)}{\left|\{ j < i : u_j = u_i \}\right|}.
 \label{eq:familiarity}
 \end{equation}
-The share is undefined on a user's first login, which is marked by the flag \texttt{is\_first\_login}. The time since the user's previous login, with $t_i$ the timestamp of login $i$, is
+The share is undefined on a user's first login, and the flag \texttt{is\_first\_login} records this case. The time since the user's previous login, with $t_i$ the timestamp of login $i$, is
 \begin{equation}
 \mathit{hours\_since\_last}(i) = \frac{t_i - t_{i-1}}{3600\ \mathrm{s}}, \qquad u_{i-1} = u_i .
 \label{eq:hours}
 \end{equation}
 
-Order-based features (novelty, familiarity and counts) use the user's earlier rows. Time-window features use only logins with a \emph{strictly} earlier timestamp, so that two logins at the same instant do not count each other. For example, the IP velocity of login $i$ counts logins by any user from the same IP address in the hour before it:
+Order-based features, namely novelty, familiarity and counts, use the user's earlier rows. Time-window features use only logins with a \emph{strictly} earlier timestamp, so that two logins at the same instant do not count each other. For example, the IP velocity of login $i$ counts logins by any user from the same IP address in the hour before it:
 \begin{equation}
 \mathit{ip\_prev\_logins\_1h}(i) = \left| \{\, j : \mathit{ip}_j = \mathit{ip}_i,\ t_i - 3600\ \mathrm{s} \le t_j < t_i \,\} \right| .
 \label{eq:velocity}
 \end{equation}
 
-The velocity group was added after the exploratory analysis showed that attack-IP logins are rarely unusual for the user but arrive in bursts (Chapter~\ref{cha:results}). The two network velocity features are counted over the full login stream of 31.27 million attempts, including the catch-all ID, because a deployed login service observes every attempt; counting within the 10\% sample would undercount them about tenfold. The global rarity features are the share of training logins with the same value. They are fitted on the training set only and applied unchanged to the validation and test sets, and a value never seen in training receives the share 0.
+The velocity group was added after the exploratory analysis found that attack-IP logins are seldom unusual for the user but tend to arrive in bursts (Chapter~\ref{cha:results}). The two network velocity features are counted over the full login stream of 31.27 million attempts, including the catch-all ID, because a deployed login service observes every attempt; counting within the 10\% sample would undercount them about tenfold. The global rarity features are the share of training logins with the same value. They are fitted on the training set only and applied unchanged to the validation and test sets, and a value never seen in training receives the share 0.
 
 Algorithm~\ref{alg:features} summarises the computation. It processes each user's logins once, in time order, and computes every feature of a login before that login is added to the user's history.
 
@@ -239,7 +239,7 @@ Algorithm~\ref{alg:features} summarises the computation. It processes each user'
 \end{algorithmic}
 \end{algorithm}
 
-The absence of leakage was tested automatically. A suite of 23 tests builds a small two-user history with tied timestamps and a shared attacker IP address and checks, for every login, that the features computed on the full history equal those computed after all later logins have been deleted. When two leaks were injected on purpose (a velocity window that includes the current timestamp, and the time to the \emph{next} login), nine tests failed, which shows that the suite detects leakage.
+An automated test suite checked that the features are free of leakage. Its 23 tests build a small two-user history with tied timestamps and a shared attacker IP address and check, for every login, that the features computed on the full history equal those computed after all later logins have been deleted. When two leaks were injected on purpose (a velocity window that includes the current timestamp, and the time to the \emph{next} login), nine tests failed, so the suite does detect leakage of these kinds.
 
 %=====================================================================
 \section{Risk Scoring Models}
@@ -250,7 +250,7 @@ A risk model assigns each login a score, where a higher score means a more likel
 \subsection{Freeman et al.\ Baseline}
 \label{sec:freeman}
 
-The baseline is the statistical RBA model of Freeman et al.~\cite{freeman2016you}, in the form that Wiefling et al.\ used on this dataset~\cite{wiefling2023pump}. It compares how likely a login's feature values are for an attacker with how likely they are for the legitimate user. Following Wiefling et al., the attacker's distribution is approximated by the global distribution over all users.
+The baseline is the statistical RBA model of Freeman et al.~\cite{freeman2016you}, in the form that Wiefling et al.\ used on this dataset~\cite{wiefling2023pump}. The model compares the probability of a login's feature values under an attacker with their probability under the legitimate user. Following Wiefling et al., the attacker's distribution is approximated by the global distribution over all users.
 
 Two feature hierarchies are used: the IP address (country $\rightarrow$ ASN $\rightarrow$ IP address) and the user agent (device type $\rightarrow$ operating system $\rightarrow$ browser $\rightarrow$ full user-agent string). Each hierarchy $h$ is factorised top-down with the chain rule, so that a new IP address inside a familiar ASN is less suspicious than one in a new country. Writing $x_{h,l}$ for level $l$ of hierarchy $h$ and $x_{h,<l}$ for the levels above it, the log-risk of a login with values $x$ by user $u$ is
 \begin{equation}
@@ -259,7 +259,7 @@ Two feature hierarchies are used: the IP address (country $\rightarrow$ ASN $\ri
 \; - \; \log\left(n_u + 1\right),
 \label{eq:freeman}
 \end{equation}
-where $L_h$ is the number of levels in hierarchy $h$ and $n_u$ is the number of the user's earlier successful logins. The last term is the user prior: $p(u \mid \mathrm{attack})$ is taken as uniform, which adds only a constant, and $p(u \mid \mathrm{legit})$ is proportional to $n_u + 1$, so users with a longer history receive a lower risk. Working with sums of logarithms avoids numerical underflow.
+where $L_h$ is the number of levels in hierarchy $h$ and $n_u$ is the number of the user's earlier successful logins. The last term is the user prior: $p(u \mid \mathrm{attack})$ is taken as uniform, which adds only a constant, and $p(u \mid \mathrm{legit})$ is proportional to $n_u + 1$, so users with a longer history receive a lower risk. Sums of logarithms are used to avoid numerical underflow.
 
 The global probabilities are estimated from the training logins with add-$\alpha$ smoothing,
 \begin{equation}
@@ -271,9 +271,9 @@ where $c(\cdot)$ counts training logins with the given values and $V_{h,l}$ is t
 p_{\mathrm{Laplace}}\big(x_{h,l} \mid x_{h,<l}, u\big) &= \frac{c_u\big(x_{h,\le l}\big) + \alpha}{c_u\big(x_{h,<l}\big) + \alpha V_{h,l}}, \label{eq:laplace}\\[2pt]
 p_{\mathrm{global}}\big(x_{h,l} \mid x_{h,<l}, u\big) &= \frac{c_u\big(x_{h,\le l}\big) + \alpha\, p\big(x_{h,l} \mid x_{h,<l}\big)}{c_u\big(x_{h,<l}\big) + \alpha}. \label{eq:globalprior}
 \end{align}
-With the uniform prior, any short history makes a login look unusual whatever its values. With the global prior, a user without history scores close to neutral, and a value that is new to an established user scores high.
+Under the uniform prior, a login from a user with a short history looks unusual whatever its values. Under the global prior, a user without history scores close to neutral, while a value that is new to an established user scores high.
 
-The second variant was added because the first, as initially specified, ranked the validation account takeovers \emph{below} genuine logins. Fourteen variants ($\alpha \in \{1, 0.1, 0.01, 0.001\}$ for Laplace and $\{1, 0.1, 0.01\}$ for the global prior, each with and without the user prior) were scored on validation data. No variant served both attack types, so two baselines were retained, each selected by a criterion fixed in advance:
+The second variant was added because the first, as initially specified, ranked the validation account takeovers \emph{below} genuine logins. Fourteen variants ($\alpha \in \{1, 0.1, 0.01, 0.001\}$ for Laplace and $\{1, 0.1, 0.01\}$ for the global prior, each with and without the user prior) were scored on validation data. None of the variants worked well for both attack types, so two baselines were retained, each selected by a criterion fixed in advance:
 \begin{itemize}
 \item \textbf{Freeman-Laplace} (uniform prior, $\alpha = 1$, with user prior) has the highest validation PR-AUC on all positives. It is the baseline for the main RQ1 comparison.
 \item \textbf{Freeman-global} (global prior, $\alpha = 0.1$, with user prior) has the highest account-takeover ROC-AUC on the validation users' full timeline. It is the baseline for the account-takeover analysis.
@@ -285,11 +285,11 @@ Both choices were made before any test result was seen. The original papers do n
 \subsection{Candidate Models}
 \label{sec:candidates}
 
-Five candidate models were compared. They cover a linear model, two kinds of tree ensemble and an unsupervised anomaly detector.
+This subsection describes the five candidate models that were compared: a linear model, two kinds of tree ensemble and an unsupervised anomaly detector.
 
-\paragraph{Logistic regression.} Logistic regression models the log-odds of an attack as a linear function of the features. It is a simple reference that the non-linear models must beat. It used median imputation for the six features that are undefined on a first login.
+\paragraph{Logistic regression.} Logistic regression models the log-odds of an attack as a linear function of the features. It is a simple reference point, and the non-linear models are expected to outperform it. It used median imputation for the six features that are undefined on a first login.
 
-\paragraph{Random forest.} A random forest~\cite{breiman2001rf} averages many decision trees, each grown on a bootstrap sample with a random subset of features at each split, and captures feature interactions without much tuning. It also used median imputation.
+\paragraph{Random forest.} A random forest~\cite{breiman2001rf} averages many decision trees, each grown on a bootstrap sample with a random subset of features at each split, and it captures feature interactions without much tuning. It also used median imputation.
 
 \paragraph{XGBoost.} XGBoost~\cite{chen2016xgboost} builds an additive model of $K$ regression trees, $\hat{y}_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i)$, by adding one tree at a time to reduce a regularised objective:
 \begin{equation}
@@ -302,7 +302,7 @@ where $\ell$ is the logistic loss, $J$ is the number of leaves of a tree, $w_j$ 
 
 \paragraph{LightGBM.} LightGBM~\cite{ke2017lightgbm} is another gradient-boosted tree library. It grows trees leaf by leaf and uses histogram-based split finding, which makes it fast on large tabular data. Like XGBoost, it handles missing values natively.
 
-\paragraph{Isolation Forest.} Isolation Forest~\cite{liu2008isolation} is an unsupervised anomaly detector. It isolates points with random splits; unusual points are isolated after fewer splits. The anomaly score of a point $\mathbf{x}$ is
+\paragraph{Isolation Forest.} Isolation Forest~\cite{liu2008isolation} is an unsupervised anomaly detector. It separates points with random splits, and unusual points are separated after fewer splits than normal ones. The anomaly score of a point $\mathbf{x}$ is
 \begin{equation}
 s(\mathbf{x}, m) = 2^{-\,\mathbb{E}[h(\mathbf{x})]\,/\,c(m)},
 \qquad
@@ -314,22 +314,22 @@ where $h(\mathbf{x})$ is the path length of $\mathbf{x}$ in a tree, $\mathbb{E}[
 \subsection{Class Imbalance Handling}
 \label{sec:imbalance}
 
-Positive logins are a small minority, so a model that ignores them could still reach a high accuracy. The imbalance was handled in two ways. First, models were tuned and compared on PR-AUC, which focuses on the positive class~\cite{saito2015prc}. Second, the positive class was given a larger weight in the loss. For XGBoost and LightGBM, the tuning chose between no weight, $w_{+} = \sqrt{N_{-}/N_{+}}$ and $w_{+} = N_{-}/N_{+}$, where $N_{-}$ and $N_{+}$ are the numbers of negative and positive training logins; logistic regression and random forest chose between their built-in class-weight options.
+Positive logins are a small minority, so a model that ignored them could still reach a high accuracy. Two measures were taken against this imbalance. First, models were tuned and compared on PR-AUC, which focuses on the positive class~\cite{saito2015prc}. Second, the positive class was given a larger weight in the loss. For XGBoost and LightGBM, the tuning chose between no weight, $w_{+} = \sqrt{N_{-}/N_{+}}$ and $w_{+} = N_{-}/N_{+}$, where $N_{-}$ and $N_{+}$ are the numbers of negative and positive training logins; logistic regression and random forest chose between their built-in class-weight options.
 
-Synthetic oversampling with the Synthetic Minority Over-sampling Technique (SMOTE) was not used. SMOTE creates new positive examples by interpolating between existing ones. A synthetic login, however, has no real login history, so its novelty, familiarity and velocity features would describe no possible user and would teach the model patterns that cannot occur.
+Synthetic oversampling with the Synthetic Minority Over-sampling Technique (SMOTE) was not used. SMOTE creates new positive examples by interpolating between existing ones. A synthetic login has no real login history, however, so its novelty, familiarity and velocity features would not correspond to any possible user, and the model would learn patterns that cannot occur in practice.
 
 \subsection{Hyper-Parameter Tuning and Model Selection}
 \label{sec:tuning}
 
-Hyper-parameters were tuned with Optuna~\cite{akiba2019optuna}, using its tree-structured Parzen estimator (TPE) sampler~\cite{bergstra2011tpe} with the seed 42. TPE models which regions of the search space gave good results in earlier trials and proposes new trials there, which needs fewer trials than a grid search. Each model received 50 trials, except the slower random forest, which received 20. Each trial was trained on the training set and evaluated on the validation set, with validation PR-AUC as the objective. XGBoost and LightGBM used early stopping on validation PR-AUC: training stopped when PR-AUC had not improved for 50 rounds, with at most 2,000 trees. For the Isolation Forest, the \texttt{contamination} parameter only sets a decision threshold and cannot change threshold-free metrics, so the share of features per tree was tuned instead. The search spaces cover the main complexity and regularisation parameters of each model, such as tree depth, learning rate, subsampling and L1 and L2 penalties.
+Hyper-parameters were tuned with Optuna~\cite{akiba2019optuna}, using its tree-structured Parzen estimator (TPE) sampler~\cite{bergstra2011tpe} with the seed 42. TPE models the regions of the search space that gave good results in earlier trials and proposes new trials in those regions, so it needs fewer trials than a grid search. Each model received 50 trials, except the slower random forest, which received 20. Each trial was trained on the training set and evaluated on the validation set, with validation PR-AUC as the objective. XGBoost and LightGBM used early stopping on validation PR-AUC: training stopped when PR-AUC had not improved for 50 rounds, with at most 2,000 trees. For the Isolation Forest, the \texttt{contamination} parameter only sets a decision threshold and cannot change threshold-free metrics, so the share of features per tree was tuned instead. The search spaces cover the main complexity and regularisation parameters of each model, such as tree depth, learning rate, subsampling and L1 and L2 penalties.
 
-The selection rule was fixed before tuning. The final model is the candidate with the highest validation PR-AUC. If the runner-up is within 0.005, the higher recall at 1\% false-positive rate decides, and after that the faster inference. The account-takeover diagnostic on the validation users' full timeline was reported but deliberately not used for the choice, because it rests on only 29 positives. By this rule XGBoost was selected; the comparison is reported in Chapter~\ref{cha:results}. To measure what each feature group contributes, the LightGBM model was also retrained with the feature groups added one at a time (an ablation study).
+The selection rule was fixed before tuning. The final model is the candidate with the highest validation PR-AUC. If the runner-up is within 0.005, the higher recall at 1\% false-positive rate decides, and after that the faster inference. The account-takeover diagnostic on the validation users' full timeline was reported but was not used for the choice, because it rests on only 29 positives. By this rule XGBoost was selected; the comparison is reported in Chapter~\ref{cha:results}. To measure what each feature group contributes, the LightGBM model was also retrained with the feature groups added one at a time (an ablation study).
 
 %=====================================================================
 \section{Risk Level Assignment}
 \label{sec:risk-levels}
 
-The risk level is the coarse version of the score that is written into the session key. Three levels are used, because three CP-ABE attributes are enough to express graded access: full access, routine data only, and no access.
+This section explains how the continuous risk score is reduced to the risk level that is written into the session key. Three levels are used, because three CP-ABE attributes are enough to express graded access, from full access through routine data only to no access.
 
 The two thresholds are quantiles of the final model's scores on the genuine validation logins. With $\mathcal{G}_{\mathrm{val}}$ the set of genuine validation logins and $s_i$ the score of login $i$,
 \begin{equation}
@@ -349,9 +349,9 @@ A login with score $s$ receives the level
 \label{eq:level}
 \end{equation}
 
-The thresholds are set on genuine logins because they control the cost to legitimate users: by construction, 95\% of genuine validation logins keep RISKLOW and 1\% are rated RISKHIGH, whatever the mix of attacks. Quantiles also depend only on the order of the scores, so they are unaffected by poor calibration. The $T_{\mathrm{HIGH}}$ quantile equals the 1\% false-positive operating threshold of the RQ1 evaluation (Section~\ref{sec:eval-rq1}).
+The thresholds are set on genuine logins because they determine the cost to legitimate users: by construction, 95\% of genuine validation logins keep RISKLOW and 1\% are rated RISKHIGH, whatever the mix of attacks. Since quantiles depend only on the order of the scores, poor calibration does not affect them. The $T_{\mathrm{HIGH}}$ quantile equals the 1\% false-positive operating threshold of the RQ1 evaluation (Section~\ref{sec:eval-rq1}).
 
-The percentiles were fixed before any result was seen. To show how much the outcome depends on them, the risk levels were also recomputed with $T_{\mathrm{LOW}}$ at the 90th, 95th and 97.5th percentiles and $T_{\mathrm{HIGH}}$ at the 99th and 99.5th percentiles. This sensitivity analysis is descriptive: the thresholds were not changed on the basis of test results.
+The percentiles were fixed before any result was seen. To show how much the outcome depends on them, the risk levels were also recomputed with $T_{\mathrm{LOW}}$ at the 90th, 95th and 97.5th percentiles and $T_{\mathrm{HIGH}}$ at the 99th and 99.5th percentiles. The sensitivity analysis is descriptive only, and the thresholds were not changed in response to test results.
 
 %=====================================================================
 \section{Risk-Adaptive CP-ABE Design}
@@ -383,14 +383,14 @@ A random group element $\kappa$ is encrypted with CP-ABE, and its SHA-256 hash, 
 \subsection{Record Tiers and Access Policies}
 \label{sec:tiers}
 
-Patient data differ in sensitivity, so the records were divided into three tiers. One record is the set of items of one patient encounter in one tier, stored as JSON. Encrypting each observation separately would have meant about 237,000 encryptions without changing any access decision. Table~\ref{tab:tiers} gives the source, an example and the access policy of each tier, where DEPT stands for the patient's department.
+Patient data are not all equally sensitive, so the records were divided into three tiers. One record is the set of items of one patient encounter in one tier, stored as JSON. Encrypting each observation separately would have required about 237,000 encryptions and would not have changed any access decision. Table~\ref{tab:tiers} gives the source, an example and the access policy of each tier, where DEPT stands for the patient's department.
 
 \begin{table}[!htbp]
 \centering
 \caption{Record tiers, their Synthea sources and their CP-ABE access policies. DEPT is replaced by the patient's department.}
 \label{tab:tiers}
 \small\setstretch{1.0}
-\begin{tabular}{@{}l p{5.7cm} p{7.3cm}@{}}
+\begin{tabular}{@{}l P{5.7cm} P{7.3cm}@{}}
 \toprule
 \textbf{Tier} & \textbf{Source and example content} & \textbf{Access policy} \\
 \midrule
@@ -401,23 +401,23 @@ Restricted & \texttt{conditions.csv} and \texttt{medications.csv} matching the r
 \end{tabular}
 \end{table}
 
-Under these policies, a RISKHIGH session opens nothing, a RISKMEDIUM session opens routine data only, and sensitive data need RISKLOW. Restricted data also need the doctor to be on site. Nurses can open routine records only.
+Under these policies, a RISKHIGH session opens nothing, a RISKMEDIUM session opens routine data only, and sensitive data need RISKLOW. Restricted data also require the doctor to be on site, and nurses can open routine records only.
 
-The restricted tier is defined by a case-insensitive keyword rule, built from the conditions and medications that occur in this population. It covers mental health, HIV and substance use, three categories that commonly receive extra legal protection. A medication is also restricted when its recorded reason is a restricted diagnosis, because the prescription reveals the diagnosis. Some items were left out on purpose: ``Stress (finding)'' is a social-history screening result, not a diagnosis, and tobacco use, dementia, opioid painkillers prescribed for pain and benzodiazepines (which are also used for seizures and sedation) do not reveal a protected diagnosis on their own.
+The restricted tier is defined by a case-insensitive keyword rule, built from the conditions and medications that occur in this population. It covers mental health, HIV and substance use, which are categories that commonly receive extra legal protection. A medication is also restricted when its recorded reason is a restricted diagnosis, because the prescription reveals the diagnosis. Some items were excluded on purpose. ``Stress (finding)'' is a social-history screening result and does not count as a diagnosis. Tobacco use, dementia, opioid painkillers prescribed for pain and benzodiazepines (which are also used for seizures and sedation) do not reveal a protected diagnosis on their own.
 
-Each patient is assigned one of five departments by a deterministic rule: the patient belongs to the first of oncology, nephrology, cardiology and pulmonology for which one of their conditions matches a keyword, and otherwise to general medicine. The order puts the most specialised care first. The access policies were verified by real decryption of stored records with session keys for every combination of role, department, risk level and on-site status in a test matrix, and 500 randomly chosen records were decrypted back to exactly their original content.
+Each patient is assigned one of five departments by a deterministic rule: the patient belongs to the first of oncology, nephrology, cardiology and pulmonology for which one of their conditions matches a keyword, and otherwise to general medicine. The order places the most specialised care first. The access policies were verified by real decryption of stored records with session keys for every combination of role, department, risk level and on-site status in a test matrix, and 500 randomly chosen records were decrypted back to exactly their original content.
 
 \subsection{Session Key Issuance}
 \label{sec:session-keys}
 
-A session key carries three or four attributes. The first two, role (DOCTOR or NURSE) and department, describe the clinician and do not change between logins. The third is the risk level of the current login from Equation~\eqref{eq:level}. The fourth, ONSITE, stands for a login from the hospital network. The login data contain no hospital, so a login is treated as on site when its ASN is the most frequent ASN in the user's earlier logins:
+A session key carries three or four attributes. The first two, role (DOCTOR or NURSE) and department, describe the clinician and do not change between logins. The third is the risk level of the current login from Equation~\eqref{eq:level}. The fourth, ONSITE, indicates a login from the hospital network. The login data contain no hospital, so a login is treated as on site when its ASN is the most frequent ASN in the user's earlier logins:
 \begin{equation}
 \mathit{onsite}(i) = \mathbb{1}\!\left[\, \mathit{prevcount}_{\mathrm{ASN}}(i) = \max_{v}\, \big|\{ j < i : u_j = u_i,\ \mathit{asn}_j = v \}\big| \ >\ 0 \,\right],
 \label{eq:onsite}
 \end{equation}
 so ties count as on site and a first login is never on site. ONSITE is added to the key only if the login is on site \emph{and} RISKLOW. A risky login from the usual network therefore cannot open restricted records either.
 
-Session keys are short-lived. A new key is issued when the user's risk level changes, because the level is a key attribute and an attribute cannot be removed from an issued key. Static CP-ABE, by contrast, issues a long-lived key once. The reissue cost of this design is measured for RQ3. Algorithm~\ref{alg:login} summarises session key issuance.
+Session keys are short-lived. A new key is issued when the user's risk level changes, because the level is a key attribute and an attribute cannot be removed from an issued key. In static CP-ABE, a single long-lived key is issued instead. The reissue cost of this design is measured for RQ3. Algorithm~\ref{alg:login} summarises session key issuance.
 
 \begin{algorithm}[!htbp]
 \caption{Login, risk scoring and session key issuance}
@@ -449,7 +449,7 @@ Session keys are short-lived. A new key is issued when the user's risk level cha
 \subsection{Record Access}
 \label{sec:record-access}
 
-Record access needs no further decision by a server. The device fetches the ciphertext and tries to decrypt it; the policy is enforced by the mathematics of the scheme. Algorithm~\ref{alg:access} shows the procedure.
+This subsection describes how a record is accessed once a session key has been issued. No server has to make a further decision: the device fetches the ciphertext and tries to decrypt it, and the policy is enforced by the mathematics of the scheme. Algorithm~\ref{alg:access} shows the procedure.
 
 \begin{algorithm}[!htbp]
 \caption{Record access with a session key}
@@ -476,5 +476,5 @@ Record access needs no further decision by a server. The device fetches the ciph
 \section{Chapter Summary}
 \label{sec:ch3-summary}
 
-This chapter presented the risk-adaptive CP-ABE framework. The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and XGBoost was selected by a rule fixed in advance. Its scores are mapped to three risk levels by thresholds set on genuine validation logins. The levels enter short-lived CP-ABE session keys that, together with role, department and on-site status, decide which tier of Synthea records a session can decrypt. Chapter~\ref{cha:results} describes the experimental setup and evaluation methodology and reports the results.
+This chapter presented the risk-adaptive CP-ABE framework and the methods used to build it. The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and XGBoost was selected by a rule fixed in advance. Its scores are mapped to three risk levels by thresholds set on genuine validation logins. The levels enter short-lived CP-ABE session keys that, together with role, department and on-site status, decide which tier of Synthea records a session can decrypt. Chapter~\ref{cha:results} describes the experimental setup and evaluation methodology and reports the results.
 

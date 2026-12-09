@@ -1,4 +1,4 @@
-\contentsline {algorithm}{\numberline {1}{\ignorespaces Leakage-free history feature computation}}{35}{algorithm.1}%
-\contentsline {algorithm}{\numberline {2}{\ignorespaces Login, risk scoring and session key issuance}}{45}{algorithm.2}%
-\contentsline {algorithm}{\numberline {3}{\ignorespaces Record access with a session key}}{45}{algorithm.3}%
-\contentsline {algorithm}{\numberline {4}{\ignorespaces Credential-misuse simulation}}{58}{algorithm.4}%
+\contentsline {algorithm}{\numberline {1}{\ignorespaces Leakage-free history feature computation}}{33}{algorithm.1}%
+\contentsline {algorithm}{\numberline {2}{\ignorespaces Login, risk scoring and session key issuance}}{43}{algorithm.2}%
+\contentsline {algorithm}{\numberline {3}{\ignorespaces Record access with a session key}}{44}{algorithm.3}%
+\contentsline {algorithm}{\numberline {4}{\ignorespaces Credential-misuse simulation}}{56}{algorithm.4}%
