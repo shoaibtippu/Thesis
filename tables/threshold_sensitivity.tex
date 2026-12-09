@@ -1,0 +1,23 @@
+% Copied from thesis-project/results/latex/threshold_sensitivity.tex (values unchanged; split into a T_LOW part and a T_HIGH part, removing repeated rows).
+\begin{table}[!htbp]
+\centering
+\caption{Sensitivity of the risk levels to the threshold percentiles of genuine validation scores, with 95\% user-level bootstrap confidence intervals in brackets. Upper part: genuine logins losing RISKLOW and attack logins keeping it as $T_{\mathrm{LOW}}$ varies. Lower part: logins reaching RISKHIGH as $T_{\mathrm{HIGH}}$ varies. The chosen setting is in bold.}
+\label{tab:threshold_sensitivity}
+\footnotesize\setstretch{1.0}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+\textbf{$T_{\mathrm{LOW}}$ pct} & \textbf{$T_{\mathrm{LOW}}$} & \textbf{Genuine not RISKLOW (\%)} & \textbf{Attack IP at RISKLOW (\%)} & \textbf{ATO at RISKLOW (\%)} \\
+\midrule
+90.0 & 0.2623 & 10.30 \ci{9.96, 10.69} & 12.03 \ci{11.15, 13.05} & 60.71 \ci{44.42, 77.80} \\
+\textbf{95.0} & \textbf{0.2685} & 5.10 \ci{4.87, 5.36} & 21.71 \ci{20.47, 22.89} & 67.86 \ci{51.72, 85.19} \\
+97.5 & 0.2938 & 2.57 \ci{2.42, 2.74} & 44.81 \ci{43.33, 46.22} & 75.00 \ci{59.26, 89.66} \\
+\midrule
+\textbf{$T_{\mathrm{HIGH}}$ pct} & \textbf{$T_{\mathrm{HIGH}}$} & \textbf{Genuine at RISKHIGH (\%)} & \textbf{Attack IP at RISKHIGH (\%)} & \textbf{ATO at RISKHIGH (\%)} \\
+\midrule
+\textbf{99.0} & \textbf{0.3570} & 1.04 \ci{0.95, 1.14} & 32.06 \ci{30.81, 33.30} & 0.00 \ci{0.00, 0.00} \\
+99.5 & 0.3827 & 0.52 \ci{0.46, 0.60} & 22.78 \ci{21.77, 23.86} & 0.00 \ci{0.00, 0.00} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

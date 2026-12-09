@@ -1,0 +1,119 @@
+%!TEX root = ../thesis-1 Mids.tex
+\chapter{Supplementary Tables}
+\label{app:tables}
+
+This appendix collects reference tables that support Chapter~\ref{cha:framework} but are not needed to follow its argument.
+
+\input{tables/tuning_search_space}
+\input{tables/cpabe_restricted_keywords}
+\input{tables/cpabe_departments}
+
+%==========================================================================
+\chapter{Supplementary Results}
+\label{app:results}
+
+This appendix collects tables and figures that support Chapter~\ref{cha:results}. Each item is referred to in the text of that chapter, where its main numbers are also stated.
+
+\section{Data Audit and Exploratory Analysis}
+\label{app:data}
+
+This section gives the audit of the full dataset, the preprocessing counts and additional exploratory figures.
+
+\input{tables/audit_overview}
+\input{tables/audit_labels}
+\input{tables/preprocessing_summary}
+\input{tables/features_by_class}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/eda_top_asn.pdf}
+\caption{The fifteen autonomous systems with the highest share of attack logins (at least 500 logins each).}
+\label{fig:eda_top_asn}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/eda_missingness.pdf}
+\caption{Share of missing values per column for genuine and attack logins.}
+\label{fig:eda_missingness}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/eda_hourly_pattern.pdf}
+\caption{Share of genuine and attack logins by hour of day (UTC).}
+\label{fig:eda_hourly_pattern}
+\end{figure}
+
+\section{Risk Model}
+\label{app:risk-model}
+
+This section gives the baseline variants, the tuned hyper-parameters and further RQ1 results.
+
+\input{tables/baseline_smoothing_val}
+\input{tables/tuning_best_params}
+\input{tables/rq1_significance}
+\input{tables/rq1_latency}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/rq1_confusion_matrix.pdf}
+\caption{Confusion matrix of the final model on the test set at the threshold that gives a 1\% false-positive rate on validation.}
+\label{fig:rq1_confusion_matrix}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/rq1_ato_roc_curves.pdf}
+\caption{ROC curves for account takeovers on the test users' full timeline (28 ATO logins).}
+\label{fig:rq1_ato_roc_curves}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/rq1_calibration.pdf}
+\caption{Calibration of the supervised models on the test set (ten quantile bins).}
+\label{fig:rq1_calibration}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/rq1_shap_waterfall_genuine.pdf}
+\caption{SHAP explanation of a genuine login (median score among unflagged genuine logins), in log-odds.}
+\label{fig:rq1_shap_waterfall_genuine}
+\end{figure}
+
+\section{Risk-Adaptive Access Control}
+\label{app:access}
+
+This section gives the threshold sensitivity, the simulated clinicians, the policy checks, the storage overhead and the exploratory results on real test sessions.
+
+\input{tables/threshold_sensitivity}
+\input{tables/rq2_clinicians}
+\input{tables/cpabe_policy_matrix}
+\input{tables/rq2_real_decryption_check}
+\input{tables/cpabe_storage_overhead}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/rq2_false_challenge.pdf}
+\caption{Share of genuine sessions that lose access they would have under static CP-ABE, per record tier and system.}
+\label{fig:rq2_false_challenge}
+\end{figure}
+
+\input{tables/rq2x_hybrid_access}
+
+\section{Computational Overhead}
+\label{app:overhead}
+
+This section gives the detailed CP-ABE timings and sizes and the latency breakdown per login.
+
+\input{tables/rq3_crypto_timings}
+\input{tables/rq3_sizes}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/rq3_end_to_end_breakdown.pdf}
+\caption{Mean latency per login of risk-adaptive CP-ABE by component, compared with static CP-ABE, which only decrypts.}
+\label{fig:rq3_end_to_end_breakdown}
+\end{figure}

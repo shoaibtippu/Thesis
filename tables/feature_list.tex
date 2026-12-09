@@ -1,0 +1,56 @@
+% Copied from thesis-project/results/latex/feature_list.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Login features used by the risk models. Every per-user feature of a login is computed from the user's earlier logins only.}
+\label{tab:feature_list}
+\small\setstretch{1.0}
+\begin{tabular}{@{}l l p{7.3cm}@{}}
+\toprule
+\textbf{Group} & \textbf{Feature} & \textbf{Definition} \\
+\midrule
+Novelty (10) & \texttt{new\_country} & 1 if the country was never used in the user's earlier logins \\
+ & \texttt{new\_region} & 1 if the region was never used in the user's earlier logins \\
+ & \texttt{new\_city} & 1 if the city was never used in the user's earlier logins \\
+ & \texttt{new\_asn} & 1 if the ASN was never used in the user's earlier logins \\
+ & \texttt{new\_ip\_prefix} & 1 if the /24 IP prefix was never used in the user's earlier logins \\
+ & \texttt{new\_ip} & 1 if the IP address was never used in the user's earlier logins \\
+ & \texttt{new\_browser} & 1 if the browser family was never used in the user's earlier logins \\
+ & \texttt{new\_os} & 1 if the operating-system family was never used in the user's earlier logins \\
+ & \texttt{new\_device} & 1 if the device type was never used in the user's earlier logins \\
+ & \texttt{n\_new} & Number of novelty flags set (0--9) \\
+\midrule
+Familiarity (8) & \texttt{prev\_count\_country} & Number of the user's earlier logins with the same country \\
+ & \texttt{prev\_count\_asn} & Number of the user's earlier logins with the same ASN \\
+ & \texttt{prev\_count\_browser} & Number of the user's earlier logins with the same browser family \\
+ & \texttt{prev\_count\_device} & Number of the user's earlier logins with the same device type \\
+ & \texttt{prev\_share\_country} & Share of the user's earlier logins with the same country (null on first login) \\
+ & \texttt{prev\_share\_asn} & Share of the user's earlier logins with the same ASN (null on first login) \\
+ & \texttt{prev\_share\_browser} & Share of the user's earlier logins with the same browser family (null on first login) \\
+ & \texttt{prev\_share\_device} & Share of the user's earlier logins with the same device type (null on first login) \\
+\midrule
+History (5) & \texttt{login\_index} & Number of the user's earlier logins \\
+ & \texttt{is\_first\_login} & 1 if the user has no earlier login \\
+ & \texttt{hours\_since\_last} & Hours since the user's previous login (null on first login) \\
+ & \texttt{prev\_fail\_count\_24h} & Failed logins of the user in the 24 hours before this login \\
+ & \texttt{prev\_fail\_share} & Share of the user's earlier logins that failed (null on first login) \\
+\midrule
+Velocity (4) & \texttt{prev\_logins\_1h} & Logins of the user in the hour before this login \\
+ & \texttt{prev\_logins\_24h} & Logins of the user in the 24 hours before this login \\
+ & \texttt{ip\_prev\_logins\_1h} & Logins by any user from the same IP address in the hour before (full login stream) \\
+ & \texttt{prefix\_prev\_logins\_1h} & Logins by any user from the same /24 prefix in the hour before (full login stream) \\
+\midrule
+Time (4) & \texttt{hour} & Hour of day (UTC, 0--23) \\
+ & \texttt{weekday} & Day of week (1 = Monday, \ldots, 7 = Sunday) \\
+ & \texttt{hour\_sin} & $\sin(2\pi \cdot \mathit{hour}/24)$ \\
+ & \texttt{hour\_cos} & $\cos(2\pi \cdot \mathit{hour}/24)$ \\
+\midrule
+Context (3) & \texttt{region\_missing} & 1 if the IP address could not be geolocated to a region \\
+ & \texttt{city\_missing} & 1 if the IP address could not be geolocated to a city \\
+ & \texttt{device\_mobile} & 1 if the device type is mobile \\
+\midrule
+Global rarity (3) & \texttt{global\_freq\_country} & Share of training logins with the same country \\
+ & \texttt{global\_freq\_asn} & Share of training logins with the same ASN \\
+ & \texttt{global\_freq\_browser} & Share of training logins with the same browser family \\
+\bottomrule
+\end{tabular}
+\end{table}

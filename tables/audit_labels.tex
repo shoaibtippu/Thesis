@@ -1,0 +1,17 @@
+% Copied from thesis-project/results/latex/audit_labels.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Label distribution and login success rate by group in the full dataset.}
+\label{tab:audit_labels}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Group} & \textbf{Logins} & \textbf{Share (\%)} & \textbf{Login success (\%)} \\
+\midrule
+Genuine (negative) & 28,172,223 & 90.096 & 41.660 \\
+Attack IP (not ATO) & 3,096,900 & 9.904 & 25.970 \\
+Account takeover (ATO) & 141 & 0.000 & 99.290 \\
+Positive (union) & 3,097,041 & 9.904 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

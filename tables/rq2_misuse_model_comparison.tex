@@ -1,0 +1,45 @@
+% Copied from thesis-project/results/latex/rq2_misuse_model_comparison.tex (values unchanged; the all-n/a restricted rows for the easy and medium scenarios are omitted).
+\begin{table}[!htbp]
+\centering
+\caption{Risk-adaptive CP-ABE with five risk scores on simulated credential misuse (same 3,000 victims and attacker logins) and on real test logins. Columns marked [expl.] were added post hoc and are exploratory. Thresholds come from genuine validation logins (95th/99th percentiles; hybrid: 5\%/1\% combined); 95\% bootstrap confidence intervals in brackets. Restricted records are omitted for the easy and medium scenarios because the on-site rule already blocks them.}
+\label{tab:rq2_misuse_model_comparison}
+\footnotesize\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \textbf{XGBoost} & \textbf{Freeman-} & \textbf{Freeman-} & \textbf{Isolation} & \textbf{Hybrid} \\
+ & \textbf{(final)} & \textbf{Laplace} & \textbf{global} & \textbf{Forest [expl.]} & \textbf{[expl.]} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Simulated misuse blocked (\%)}} \\
+\quad Easy, routine & 2.60 & 0.63 & 23.67 & 76.83 & 62.33 \\
+ & \ci{2.07, 3.17} & \ci{0.37, 0.93} & \ci{22.17, 25.27} & \ci{75.33, 78.27} & \ci{60.67, 63.90} \\[1pt]
+\quad Easy, sensitive & 13.56 & 9.07 & 50.25 & 99.33 & 93.76 \\
+ & \ci{11.65, 15.56} & \ci{7.49, 10.65} & \ci{47.25, 53.00} & \ci{98.84, 99.75} & \ci{92.43, 95.09} \\[1pt]
+\quad Medium, routine & 2.23 & 0.03 & 10.01 & 9.81 & 5.40 \\
+ & \ci{1.73, 2.74} & \ci{0.00, 0.10} & \ci{8.91, 11.11} & \ci{8.74, 10.81} & \ci{4.64, 6.20} \\[1pt]
+\quad Medium, sensitive & 8.57 & 0.83 & 31.36 & 52.75 & 31.03 \\
+ & \ci{7.07, 9.99} & \ci{0.33, 1.33} & \ci{28.79, 34.03} & \ci{49.83, 55.24} & \ci{28.20, 33.44} \\[1pt]
+\quad Hard, routine & 2.10 & 0.54 & 3.77 & 2.51 & 2.48 \\
+ & \ci{1.56, 2.65} & \ci{0.31, 0.81} & \ci{3.09, 4.48} & \ci{2.00, 3.12} & \ci{1.93, 3.02} \\[1pt]
+\quad Hard, sensitive & 5.86 & 4.07 & 18.00 & 23.68 & 13.50 \\
+ & \ci{4.67, 7.39} & \ci{2.97, 5.26} & \ci{15.87, 20.20} & \ci{21.05, 26.15} & \ci{11.54, 15.53} \\[1pt]
+\quad Hard, restricted & 5.86 & 4.07 & 18.00 & 23.68 & 13.50 \\
+ & \ci{4.67, 7.39} & \ci{2.97, 5.26} & \ci{15.87, 20.20} & \ci{21.05, 26.15} & \ci{11.54, 15.53} \\[1pt]
+\midrule
+\multicolumn{6}{@{}l}{\textit{Victims' real logins challenged (\%)}} \\
+\quad Routine & 1.43 & 0.63 & 0.63 & 0.90 & 1.10 \\
+ & \ci{1.07, 1.90} & \ci{0.37, 0.93} & \ci{0.37, 0.90} & \ci{0.60, 1.23} & \ci{0.77, 1.50} \\[1pt]
+\quad Sensitive & 5.24 & 3.00 & 5.16 & 5.49 & 4.99 \\
+ & \ci{3.99, 6.57} & \ci{2.08, 3.99} & \ci{3.99, 6.41} & \ci{4.08, 6.82} & \ci{3.74, 6.32} \\[1pt]
+\quad Restricted & 5.72 & 3.53 & 4.26 & 1.87 & 3.53 \\
+ & \ci{4.26, 7.28} & \ci{2.39, 4.68} & \ci{3.01, 5.51} & \ci{1.04, 2.81} & \ci{2.39, 4.78} \\[1pt]
+\midrule
+\multicolumn{6}{@{}l}{\textit{Real test logins}} \\
+\quad Attack IP blocked, sensitive (\%) & 78.75 & 16.95 & 0.80 & 3.24 & 56.86 \\
+ & \ci{76.92, 80.52} & \ci{15.53, 18.40} & \ci{0.51, 1.14} & \ci{2.45, 4.08} & \ci{54.65, 58.91} \\[1pt]
+\quad ATO blocked, sensitive & 4/12 & 0/12 & 2/12 & 6/12 & 6/12 \\
+\quad Genuine above RISKLOW (\%) & 5.10 & 5.00 & 5.14 & 4.72 & 4.75 \\
+ & \ci{4.87, 5.36} & \ci{4.81, 5.21} & \ci{4.94, 5.33} & \ci{4.32, 5.17} & \ci{4.44, 5.17} \\[1pt]
+\bottomrule
+\end{tabular}
+\end{table}

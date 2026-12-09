@@ -1,0 +1,42 @@
+% Copied from thesis-project/results/latex/rq3_crypto_timings.tex (values unchanged; the runs column, 30 everywhere, is given in the caption).
+\begin{table}[!htbp]
+\centering
+\caption{CP-ABE operation times (ms) by number of attributes in the policy and key: mean, standard deviation, median, 95th percentile and 95\% bootstrap confidence interval of the mean over 30 runs.}
+\label{tab:rq3_crypto_timings}
+\footnotesize\setstretch{1.0}
+\begin{tabular}{@{}rlrrrrc@{}}
+\toprule
+\textbf{Attributes} & \textbf{Operation} & \textbf{Mean} & \textbf{SD} & \textbf{Median} & \textbf{P95} & \textbf{Mean 95\% CI} \\
+\midrule
+5 & Setup & 13.930 & 0.136 & 13.899 & 14.063 & [13.889, 13.983] \\
+ & KeyGen & 13.769 & 0.045 & 13.768 & 13.838 & [13.753, 13.783] \\
+ & Encrypt & 15.642 & 0.199 & 15.564 & 16.060 & [15.573, 15.716] \\
+ & Decrypt & 8.139 & 0.155 & 8.099 & 8.410 & [8.090, 8.193] \\
+\midrule
+10 & Setup & 14.192 & 0.511 & 14.016 & 15.406 & [14.026, 14.400] \\
+ & KeyGen & 26.650 & 0.099 & 26.657 & 26.802 & [26.614, 26.684] \\
+ & Encrypt & 31.603 & 11.084 & 29.553 & 30.335 & [29.499, 35.697] \\
+ & Decrypt & 14.504 & 0.204 & 14.430 & 14.933 & [14.438, 14.579] \\
+\midrule
+15 & Setup & 13.815 & 0.128 & 13.780 & 14.004 & [13.775, 13.863] \\
+ & KeyGen & 39.987 & 0.093 & 39.977 & 40.152 & [39.954, 40.018] \\
+ & Encrypt & 43.070 & 0.239 & 43.045 & 43.464 & [42.989, 43.158] \\
+ & Decrypt & 20.814 & 0.207 & 20.758 & 21.197 & [20.746, 20.885] \\
+\midrule
+20 & Setup & 13.804 & 0.094 & 13.772 & 13.985 & [13.773, 13.840] \\
+ & KeyGen & 52.180 & 0.092 & 52.155 & 52.335 & [52.152, 52.213] \\
+ & Encrypt & 56.751 & 0.214 & 56.716 & 57.182 & [56.683, 56.831] \\
+ & Decrypt & 27.259 & 0.217 & 27.231 & 27.539 & [27.187, 27.336] \\
+\midrule
+25 & Setup & 13.856 & 0.126 & 13.826 & 14.035 & [13.818, 13.906] \\
+ & KeyGen & 65.797 & 0.225 & 65.731 & 66.236 & [65.722, 65.884] \\
+ & Encrypt & 70.347 & 0.666 & 70.234 & 71.037 & [70.154, 70.639] \\
+ & Decrypt & 35.800 & 12.210 & 33.494 & 34.519 & [33.494, 40.328] \\
+\midrule
+30 & Setup & 13.975 & 0.188 & 13.922 & 14.363 & [13.912, 14.046] \\
+ & KeyGen & 79.115 & 4.825 & 78.232 & 79.109 & [78.151, 80.910] \\
+ & Encrypt & 84.312 & 0.305 & 84.195 & 84.873 & [84.211, 84.418] \\
+ & Decrypt & 40.032 & 0.262 & 39.969 & 40.493 & [39.943, 40.125] \\
+\bottomrule
+\end{tabular}
+\end{table}

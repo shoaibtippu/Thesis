@@ -1,0 +1,26 @@
+% Built from thesis-project/results/latex/rq3_environment.tex and results/environment.txt (values unchanged).
+\begin{table}[!htbp]
+\centering
+\caption{Implementation environment. All experiments, including the RQ3 timings, ran on a laptop, not on an IoMT device.}
+\label{tab:environment}
+\small\setstretch{1.0}
+\begin{tabular}{@{}l p{11.2cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+CPU & Intel Core i5-14450HX, x86\_64, 16 logical CPUs (2 threads per core), maximum 4.8\,GHz \\
+Memory & 30\,GiB \\
+Operating system & Linux 7.0.0-44-generic (x86\_64, glibc 2.43) \\
+Python & 3.11.18 \\
+\midrule
+Cryptography & charm-crypto-framework 0.62 (CP-ABE, BSW07, pairing group SS512) \\
+Data processing & polars 2.2.0, pyarrow 26.0.1, numpy 2.4.6, pandas 3.1.2 \\
+Machine learning & xgboost 3.2.0, lightgbm 4.7.0, scikit-learn 1.9.1 \\
+Tuning and explanation & optuna 5.1.0, shap 0.51.0 \\
+Statistics and plots & scipy 1.17.1, matplotlib 3.11.2 \\
+Testing & pytest 9.2.0 \\
+\midrule
+Timer & \texttt{time.perf\_counter} (wall clock); Charm runs single-threaded \\
+\bottomrule
+\end{tabular}
+\end{table}

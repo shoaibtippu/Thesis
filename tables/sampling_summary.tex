@@ -1,0 +1,19 @@
+% Copied from thesis-project/results/latex/sampling_summary.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of the user-level sample with the full dataset, with and without the degenerate user ID.}
+\label{tab:sampling_summary}
+\small\setstretch{1.0}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Set} & \textbf{Users} & \textbf{Logins} & \textbf{Attack-IP} & \textbf{ATO} & \textbf{Positive} & \textbf{Success} \\
+ & & & \textbf{logins} & \textbf{logins} & \textbf{(\%)} & \textbf{(\%)} \\
+\midrule
+Full data & 4,304,857 & 31,269,264 & 3,096,977 & 141 & 9.900 & 40.110 \\
+Full data, degenerate ID excluded & 4,304,856 & 17,243,365 & 1,446,350 & 141 & 8.390 & 72.730 \\
+Sample & 430,609 & 1,714,382 & 144,532 & 141 & 8.430 & 73.030 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

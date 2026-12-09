@@ -1,0 +1,29 @@
+% Copied from thesis-project/results/latex/rq3_reissue.tex (values unchanged; transposed).
+\begin{table}[!htbp]
+\centering
+\caption{Risk-level changes between consecutive logins of the same user and the resulting key-reissue cost per 1,000 logins, with 95\% user-level bootstrap confidence intervals in brackets. Costs use the mean session-key KeyGen time.}
+\label{tab:rq3_reissue}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{All test logins} & \textbf{Genuine logins only} \\
+\midrule
+Logins & 101,448 & 91,047 \\
+Users & 39,248 & 35,305 \\
+Consecutive pairs & 62,200 & 55,742 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Reissue when the risk level changes}} \\
+\quad Pairs with a level change (\%) & 7.17 \ci{6.88, 7.49} & 3.00 \ci{2.80, 3.22} \\
+\quad Reissues per 1,000 logins & 71.700 & 30.000 \\
+\quad KeyGen time per 1,000 logins (ms) & 816.800 & 341.800 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Reissue when any key attribute changes}} \\
+\quad Pairs with an attribute change (\%) & 28.32 \ci{27.78, 28.89} & 26.02 \ci{25.41, 26.62} \\
+\quad Reissues per 1,000 logins & 283.200 & 260.200 \\
+\quad KeyGen time per 1,000 logins (ms) & 3,226.600 & 2,964.400 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{New session key at every login}} \\
+\quad KeyGen time per 1,000 logins (ms) & 11,393.500 & 11,393.500 \\
+\bottomrule
+\end{tabular}
+\end{table}

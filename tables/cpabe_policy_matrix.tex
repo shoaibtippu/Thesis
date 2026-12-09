@@ -1,0 +1,21 @@
+% Copied from thesis-project/results/latex/cpabe_policy_matrix.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Policy test matrix: outcome of real CP-ABE decryption of stored records with session keys carrying different attributes.}
+\label{tab:cpabe_policy_matrix}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Session key attributes} & \textbf{Routine} & \textbf{Sensitive} & \textbf{Restricted} \\
+\midrule
+NURSE + DEPT + RISKMEDIUM & opens & blocked & blocked \\
+DOCTOR + DEPT + RISKMEDIUM & opens & blocked & blocked \\
+DOCTOR + DEPT + RISKLOW & opens & opens & blocked \\
+DOCTOR + DEPT + RISKLOW + ONSITE & opens & opens & opens \\
+DOCTOR + DEPT + RISKHIGH & blocked & blocked & blocked \\
+NURSE + DEPT + RISKLOW + ONSITE & opens & blocked & blocked \\
+DOCTOR + DEPT + RISKHIGH + ONSITE & blocked & blocked & blocked \\
+DOCTOR + other DEPT + RISKLOW + ONSITE & blocked & blocked & blocked \\
+\bottomrule
+\end{tabular}
+\end{table}

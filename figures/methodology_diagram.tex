@@ -1,0 +1,174 @@
+% Methodology diagram for Chapter 3 (Figure 3.1). Every value is taken from the implementation
+% folder: config.yaml and results/RESULTS_LOG.md. The post hoc exploratory analyses (Isolation
+% Forest as a risk score, hybrid score) are deliberately not shown.
+% Fonts match the thesis (Times, T1).
+% Compile: pdflatex methodology_diagram.tex
+% PNG:     pdftoppm -r 300 -png -singlefile methodology_diagram.pdf methodology_diagram
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{array}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+
+% phase colours: light fills, darker borders (also distinguishable in greyscale)
+\colorlet{c1}{blue!55!black}   \colorlet{f1}{blue!6}
+\colorlet{c2}{orange!70!black} \colorlet{f2}{orange!10}
+\colorlet{c3}{olive!70!black}  \colorlet{f3}{yellow!14}
+\colorlet{c4}{teal!70!black}   \colorlet{f4}{teal!8}
+\colorlet{c5}{violet!65!black} \colorlet{f5}{violet!7}
+
+\newcommand{\Tlow}{$T_{\mathrm{low}}$}
+\newcommand{\Thigh}{$T_{\mathrm{high}}$}
+\hyphenpenalty=10000 \exhyphenpenalty=10000   % no hyphenation inside the narrow boxes
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!75, line width=0.45pt, rounded corners=2pt, fill=white, align=center,
+              anchor=north, inner sep=3pt},
+  w5/.style={box, text width=2.54cm},     % five columns of 2.76 cm
+  w4/.style={box, text width=3.2cm},      % four columns of 3.425 cm
+  w42/.style={box, text width=6.93cm},    % two of four columns
+  w44/.style={box, text width=14.38cm},   % full width
+  head/.style={anchor=north west, inner sep=0pt, font=\footnotesize\bfseries},
+  tag/.style={anchor=north east, draw=black!75, line width=0.45pt, rounded corners=2pt, fill=white,
+              inner sep=2pt, font=\footnotesize\bfseries},
+  panel/.style={rounded corners=4pt, line width=0.5pt, inner sep=0.15cm},
+  flow/.style={-{Stealth[length=2.2mm, width=1.7mm]}, line width=0.6pt, draw=black!80},
+  reuse/.style={flow, dashed},
+]
+% column centres; boxes run from x = 0.3 cm to x = 14.9 cm
+\def\A{1.68}  \def\B{4.64}  \def\C{7.60}  \def\D{10.56} \def\E{13.52}     % 5 columns
+\def\Pa{2.0125} \def\Pb{5.7375} \def\Pc{9.4625} \def\Pd{13.1875}       % 4 columns
+\def\Mid{7.60}                                                          % centre
+\def\gap{0.28cm}       % between rows inside a panel
+\def\pgap{0.36cm}     % from the bottom of one panel to the header of the next
+\def\hgap{0.41cm}     % from a header to the first row
+
+% ================================================================ 1 Data preparation
+\node[head] (h1) at (0.3,0) {1\quad Data preparation};
+\node[tag]  (t1) at (14.9,0.03) {RQ1--RQ3};
+\begin{scope}[every node/.append style={minimum height=1.62cm}]
+\node[w5] (a1) at (\A,-\hgap) {\textbf{RBA login dataset}\\ Wiefling et al.; 31.27\,M logins, 4.30\,M users};
+\node[w5] (a2) at (\B,-\hgap) {\textbf{Audit and Parquet conversion}\\ RTT and catch-all user ID excluded};
+\node[w5] (a3) at (\C,-\hgap) {\textbf{User-level sampling}\\ all 138 ATO users + 10\,\% of the others};
+\node[w5] (a4) at (\D,-\hgap) {\textbf{Preprocessing}\\ label $y$ = attack IP or ATO; leakage columns dropped};
+\node[w5] (a5) at (\E,-\hgap) {\textbf{Exploratory analysis}\\ novelty, bursts, countries, networks};
+\end{scope}
+\foreach \u/\v in {a1/a2, a2/a3, a3/a4, a4/a5} \draw[flow] (\u.east) -- (\v.west);
+\begin{scope}[on background layer]
+  \node[panel, draw=c1, fill=f1, fit=(h1)(t1)(a1)(a5)] (P1) {};
+\end{scope}
+
+% ================================================================ 2 Risk model
+\path let \p1=(P1.south) in
+  node[head] (h2) at (0.3,\y1-\pgap) {2\quad Risk model}
+  node[tag]  (t2) at (14.9,\y1-\pgap+0.03cm) {RQ1};
+\begin{scope}[every node/.append style={minimum height=1.98cm}]
+\path let \p1=(h2.north) in
+  node[w4] (b1) at (\Pa,\y1-\hgap) {\textbf{Leakage-free features}\\ 37 in 7 groups: novelty, familiarity, history, velocity, time, context, global rarity}
+  node[w4] (b2) at (\Pb,\y1-\hgap) {\textbf{User + time split}\\ users 60\,/\,20\,/\,20; time cut $T$ = 70th percentile; train before $T$, validation and test after}
+  node[w4] (b3) at (\Pc,\y1-\hgap) {\textbf{Candidate models}\\ logistic regression, random forest, XGBoost, LightGBM, Isolation Forest}
+  node[w4] (b4) at (\Pd,\y1-\hgap) {\textbf{Optuna TPE tuning}\\ 20--50 trials per model; objective: validation PR-AUC; early stopping after 50 rounds};
+\end{scope}
+\begin{scope}[every node/.append style={minimum height=1.8cm}]
+\path let \p1=(b2.south) in
+  node[w4]  (b5) at (\Pa,\y1-\gap) {\textbf{Freeman et al.\ baseline}\\ Laplace ($\alpha{=}1$) and global-prior ($\alpha{=}0.1$) variants}
+  node[w42] (b6) at (\Mid,\y1-\gap) {\textbf{Test evaluation} (test set used once)\\ ROC-AUC, PR-AUC, recall at 1\,\% and 5\,\% FPR;\\ user-level bootstrap 95\,\% CIs; DeLong and paired bootstrap tests;\\ SHAP; account-takeover-only analysis}
+  node[w4]  (b7) at (\Pd,\y1-\gap) {\textbf{Final model: XGBoost}\\ highest validation PR-AUC (rule fixed in advance)};
+\end{scope}
+\foreach \u/\v in {b1/b2, b2/b3, b3/b4} \draw[flow] (\u.east) -- (\v.west);
+\draw[flow] (b4.south) -- (b7.north);
+\draw[flow] (b7.west) -- (b6.east);
+\draw[flow] (b5.east) -- (b6.west);
+\draw[flow] (b2.south) -- ++(0,-0.25) -| (b5.north);
+\begin{scope}[on background layer]
+  \node[panel, draw=c2, fill=f2, fit=(h2)(t2)(b1)(b4)(b5)(b7)] (P2) {};
+\end{scope}
+\path let \p1=(a5.south), \p2=(P1.south) in
+  coordinate (turn1) at (\x1, \y2-0.5*\pgap+0.05cm);
+\draw[flow] (a5.south) -- (turn1) -| ([xshift=1.0cm]b1.north);
+
+% ================================================================ 3 Risk levels
+\path let \p1=(P2.south) in
+  node[head] (h3) at (0.3,\y1-\pgap) {3\quad Risk levels}
+  node[tag]  (t3) at (14.9,\y1-\pgap+0.03cm) {RQ2};
+\begin{scope}[every node/.append style={minimum height=1.42cm}]
+\path let \p1=(h3.north) in
+  node[w4]  (c3) at (\Pd,\y1-\hgap) {\textbf{Thresholds}\\ \Tlow{} = P95, \Thigh{} = P99 of genuine validation scores}
+  node[w42] (c2) at (\Mid,\y1-\hgap) {\textbf{Risk levels} (score $s$ of the final model)\\[1pt]
+    \begin{tabular}{@{}r@{\;}l@{}}
+    RISKLOW: & $s < T_{\mathrm{low}}$\\
+    RISKMEDIUM: & $T_{\mathrm{low}} \le s < T_{\mathrm{high}}$\\
+    RISKHIGH: & $s \ge T_{\mathrm{high}}$
+    \end{tabular}}
+  node[w4]  (c1) at (\Pa,\y1-\hgap) {\textbf{Sensitivity analysis}\\ \Tlow{}: P90\,/\,P95\,/\,P97.5\\ \Thigh{}: P99\,/\,P99.5};
+\end{scope}
+\draw[flow] (b7.south) -- (c3.north);
+\draw[flow] (c3.west) -- (c2.east);
+\draw[flow] (c2.west) -- (c1.east);
+\begin{scope}[on background layer]
+  \node[panel, draw=c3, fill=f3, fit=(h3)(t3)(c1)(c3)] (P3) {};
+\end{scope}
+
+% ================================================================ 4 Risk-adaptive CP-ABE
+\path let \p1=(P3.south) in
+  node[head] (h4) at (0.3,\y1-\pgap) {4\quad Risk-adaptive CP-ABE}
+  node[tag]  (t4) at (14.9,\y1-\pgap+0.03cm) {RQ2};
+\begin{scope}[every node/.append style={minimum height=2.2cm}]
+\path let \p1=(h4.north) in
+  node[w4] (d1) at (\Pa,\y1-\hgap) {\textbf{Synthea patients}\\ 1,000 living patients (seed 42); 5 departments; one record per encounter and tier}
+  node[w42] (d2) at (\Mid,\y1-\hgap) {\textbf{Record tiers and CP-ABE policies}\\[3pt]
+    \begin{tabular}{@{}>{\raggedright\bfseries}p{1.45cm}@{\hspace{4pt}}>{\raggedright\arraybackslash}p{5.35cm}@{}}
+    Routine & (DOCTOR or NURSE) and DEPT and\newline (RISKLOW or RISKMEDIUM)\\[1pt]
+    Sensitive & DOCTOR and DEPT and RISKLOW\\[1pt]
+    Restricted & DOCTOR and DEPT and RISKLOW\newline and ONSITE
+    \end{tabular}\\[1pt]
+    restricted = mental health, HIV, substance use}
+  node[w4] (d3) at (\Pd,\y1-\hgap) {\textbf{Login (test data)}\\ XGBoost score $\rightarrow$ risk level; ONSITE if login ASN = user's most frequent earlier ASN};
+\end{scope}
+\begin{scope}[every node/.append style={minimum height=1.52cm}]
+\path let \p1=(d2.south) in
+  node[w4]  (d5) at (\Pa,\y1-\gap) {\textbf{Encrypted SQLite store}\\ 49,861 records by tier and department}
+  node[w42] (d4) at (\Mid,\y1-\gap) {\textbf{HybridABEnc encryption}\\ AES-128-CBC + HMAC-SHA256 for the record; CP-ABE (BSW07, group SS512) for the AES key}
+  node[w4]  (d6) at (\Pd,\y1-\gap) {\textbf{Session key}\\ role + department + risk level; + ONSITE only at RISKLOW};
+\end{scope}
+\path let \p1=(d6.south) in
+  node[w44, minimum height=0.95cm] (d7) at (\Mid,\y1-\gap) {\textbf{RQ2 evaluation on test logins:} attack block rate and false challenge rate per tier;
+  static CP-ABE vs RBA-only (login-time check) vs risk-adaptive CP-ABE; credential-misuse simulation (3,000 victims; easy\,/\,medium\,/\,hard); real-decryption check (2,128 logins)};
+\draw[flow] (d1.east) -- (d1.east -| d2.west);
+\draw[flow] (d2.south) -- (d4.north);
+\draw[flow] (d4.west) -- (d5.east);
+\draw[flow] (d3.south) -- (d6.north);
+\draw[flow] (d5.south) -- (d5.south |- d7.north);
+\draw[flow] (d6.south) -- (d6.south |- d7.north);
+\begin{scope}[on background layer]
+  \node[panel, draw=c4, fill=f4, fit=(h4)(t4)(d1)(d3)(d7)] (P4) {};
+\end{scope}
+% the thresholds are reused at every login
+\draw[reuse] (c3.south) -- (d3.north);
+
+% ================================================================ 5 Overhead
+\path let \p1=(P4.south) in
+  node[head] (h5) at (0.3,\y1-\pgap) {5\quad Overhead}
+  node[tag]  (t5) at (14.9,\y1-\pgap+0.03cm) {RQ3};
+\begin{scope}[every node/.append style={minimum height=1.62cm}]
+\path let \p1=(h5.north) in
+  node[w5] (e1) at (\A,\y1-\hgap) {\textbf{CP-ABE operations}\\ KeyGen, Encrypt, Decrypt at 5--30 attributes; 30 timed runs}
+  node[w5] (e2) at (\B,\y1-\hgap) {\textbf{Static vs risk-adaptive}\\ policies with and without risk attribute}
+  node[w5] (e3) at (\C,\y1-\hgap) {\textbf{Key reissue cost}\\ level changes between consecutive logins}
+  node[w5] (e4) at (\D,\y1-\hgap) {\textbf{End-to-end latency}\\ 200 test logins; key authority vs device side}
+  node[w5] (e5) at (\E,\y1-\hgap) {\textbf{Key and ciphertext sizes}\\ bytes vs number of attributes};
+\end{scope}
+\begin{scope}[on background layer]
+  \node[panel, draw=c5, fill=f5, fit=(h5)(t5)(e1)(e5)] (P5) {};
+\end{scope}
+\draw[flow] (d7.south) -- (e3.north);
+
+% ================================================================ Results
+\path let \p1=(P5.south) in
+  node[box, draw=black, line width=0.6pt, minimum height=0.7cm, text width=4cm, font=\footnotesize\bfseries]
+    (res) at (\Mid,\y1-0.36cm) {Results: Chapter 4};
+\draw[flow] (P5.south) -- (res.north);
+\end{tikzpicture}
+\end{document}

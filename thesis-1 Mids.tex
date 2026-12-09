@@ -97,6 +97,9 @@
 %Set the depth to which you wish to display the subsection numbers. 3 below would show upto subsubsection e.g., as 3.1.2.1
 \setcounter{secnumdepth}{3}
 % Actual document
+% Confidence interval on a second table line or after a value
+\newcommand{\ci}[1]{{\scriptsize[#1]}}
+
 \begin{document}
 
     % Titlepage
@@ -206,10 +209,13 @@
     \item[AES] Advanced Encryption Standard
     \item[ASMR] Anonymity-Enhanced Sequential Multi-Signer Ring Signature
     \item[ASN] Autonomous System Number
+    \item[ATO] Account Takeover
     \item[AUC] Area Under the Curve
     \item[BiLSTM] Bidirectional Long Short-Term Memory
     \item[CAABAC] Context-Aware Attribute-Based Access Control
     \item[CASE] Context-Aware Security (Scheme)
+    \item[CBC] Cipher Block Chaining
+    \item[CI] Confidence Interval
     \item[CP-ABE] Ciphertext-Policy Attribute-Based Encryption
     \item[EHR] Electronic Health Record
     \item[FPR] False Positive Rate
@@ -217,21 +223,28 @@
     \item[GAN] Generative Adversarial Network
     \item[GCM] Galois/Counter Mode
     \item[GPT] Generative Pre-trained Transformer
+    \item[HMAC] Hash-based Message Authentication Code
     \item[IoMT] Internet of Medical Things
     \item[IoT] Internet of Things
+    \item[IP] Internet Protocol
+    \item[JSON] JavaScript Object Notation
     \item[KP-ABE] Key-Policy Attribute-Based Encryption
     \item[LIME] Local Interpretable Model-Agnostic Explanations
     \item[ML] Machine Learning
     \item[MLWE] Module Learning With Errors
+    \item[P95] 95th Percentile
     \item[PAFR-ABE] Privacy-preserving Authentication and Flexible Revocation ABE
     \item[PHR] Personal Health Record
     \item[PQ-CLSCL] Post-Quantum Certificateless Signcryption with Linkability
     \item[PR-AUC] Precision-Recall Area Under the Curve
     \item[RBA] Risk-Based Authentication
     \item[ROC] Receiver Operating Characteristic
+    \item[SD] Standard Deviation
     \item[SHAP] Shapley Additive Explanations
     \item[SMOTE] Synthetic Minority Over-sampling Technique
     \item[SSO] Single Sign-On
+    \item[TPE] Tree-structured Parzen Estimator
+    \item[UTC] Coordinated Universal Time
     \item[ZKP] Zero-Knowledge Proof
     }
     \end{acronyms}
@@ -244,7 +257,7 @@
 \tableofcontents
 \listoffigures
 \listoftables
-%\listofalgorithms   % uncomment when algorithms are added
+\listofalgorithms
 }
 \end{spacing}
     % Abstract
@@ -268,9 +281,13 @@ To the best of the author's knowledge, the proposed system is the first to make 
     % Include all chapter files
     \include{tex/1.Introduction}
     \include{tex/2.Literature_review}
-    %\include{tex/3.ConceptualModel}
-    %\include{tex/4.Results}
+    \include{tex/3.ConceptualModel}
+    \include{tex/4.Results}
     %\include{tex/5.Conclusion}
+
+    % Appendices (placed before the references, so that the references come last)
+    \appendix
+    \include{tex/A.Appendix}
 
     \phantomsection
     \addcontentsline{toc}{chapter}{References}
@@ -278,4 +295,5 @@ To the best of the author's knowledge, the proposed system is the first to make 
  \bibliographystyle{IEEEtranN}
 
     \bibliography{bibliography}
+
 \end{document}

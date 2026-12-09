@@ -1,0 +1,23 @@
+% Copied from thesis-project/results/latex/cpabe_storage_overhead.tex (values unchanged; transposed).
+\begin{table}[!htbp]
+\centering
+\caption{Storage overhead of CP-ABE encryption: size of the plaintext JSON and of the serialised ciphertext per record, and mean encryption time.}
+\label{tab:cpabe_storage_overhead}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \textbf{Routine} & \textbf{Sensitive} & \textbf{Restricted} & \textbf{All} \\
+\midrule
+Records & 18,258 & 30,943 & 660 & 49,861 \\
+Plaintext, mean (B) & 937.549 & 538.577 & 339.785 & 682.041 \\
+Ciphertext, mean (B) & 3,810.595 & 2,801.481 & 2,843.830 & 3,171.557 \\
+Overhead, mean (B) & 2,873.046 & 2,262.903 & 2,504.045 & 2,489.516 \\
+Overhead, median (B) & 2,959.000 & 2,211.000 & 2,490.000 & 2,325.000 \\
+Ratio, total & 4.064 & 5.202 & 8.370 & 4.650 \\
+Ratio, median & 3.629 & 6.280 & 9.158 & 6.242 \\
+Plaintext, total (MB) & 17.118 & 16.665 & 0.224 & 34.007 \\
+Ciphertext, total (MB) & 69.574 & 86.686 & 1.877 & 158.137 \\
+Encryption time, mean (ms) & 15.942 & 10.588 & 13.761 & 12.591 \\
+\bottomrule
+\end{tabular}
+\end{table}

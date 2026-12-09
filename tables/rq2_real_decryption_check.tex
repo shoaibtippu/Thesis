@@ -1,0 +1,21 @@
+% Copied from thesis-project/results/latex/rq2_real_decryption_check.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Agreement between real CP-ABE decryption and the policy logic for a stratified sample of 2,128 test logins (three record tiers per login).}
+\label{tab:rq2_real_decryption_check}
+\small\setstretch{1.0}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Class} & \textbf{Level} & \textbf{Logins} & \textbf{Decryptions} & \textbf{Opened} & \textbf{Agree} & \textbf{Agreement (\%)} \\
+\midrule
+ATO & RISKLOW & 19 & 57 & 27 & 57 & 100.00 \\
+ATO & RISKMEDIUM & 9 & 27 & 9 & 27 & 100.00 \\
+Attack IP & RISKHIGH & 350 & 1,050 & 0 & 1,050 & 100.00 \\
+Attack IP & RISKLOW & 350 & 1,050 & 561 & 1,050 & 100.00 \\
+Attack IP & RISKMEDIUM & 350 & 1,050 & 350 & 1,050 & 100.00 \\
+Genuine & RISKHIGH & 350 & 1,050 & 0 & 1,050 & 100.00 \\
+Genuine & RISKLOW & 350 & 1,050 & 579 & 1,050 & 100.00 \\
+Genuine & RISKMEDIUM & 350 & 1,050 & 350 & 1,050 & 100.00 \\
+\bottomrule
+\end{tabular}
+\end{table}

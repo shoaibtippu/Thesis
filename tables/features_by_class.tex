@@ -1,0 +1,47 @@
+% Copied from thesis-project/results/latex/features_by_class.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Mean value of each per-user feature by class in the cleaned sample.}
+\label{tab:features_by_class}
+\footnotesize\setstretch{1.0}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Feature} & \textbf{Genuine} & \textbf{Attack} & \textbf{ATO} \\
+\midrule
+\texttt{new\_country} & 0.243 & 0.398 & 0.823 \\
+\texttt{new\_region} & 0.393 & 0.441 & 0.716 \\
+\texttt{new\_city} & 0.430 & 0.446 & 0.730 \\
+\texttt{new\_asn} & 0.310 & 0.432 & 0.865 \\
+\texttt{new\_ip\_prefix} & 0.522 & 0.616 & 0.887 \\
+\texttt{new\_ip} & 0.539 & 0.672 & 0.922 \\
+\texttt{new\_browser} & 0.339 & 0.429 & 0.489 \\
+\texttt{new\_os} & 0.330 & 0.417 & 0.553 \\
+\texttt{new\_device} & 0.295 & 0.401 & 0.496 \\
+\texttt{n\_new} & 3.402 & 4.252 & 6.482 \\
+\texttt{prev\_count\_country} & 10.275 & 4.107 & 1.716 \\
+\texttt{prev\_count\_asn} & 8.143 & 2.963 & 0.901 \\
+\texttt{prev\_count\_browser} & 7.848 & 3.453 & 4.546 \\
+\texttt{prev\_count\_device} & 8.617 & 3.964 & 4.695 \\
+\texttt{prev\_share\_country} & 0.983 & 0.977 & 0.173 \\
+\texttt{prev\_share\_asn} & 0.770 & 0.862 & 0.108 \\
+\texttt{prev\_share\_browser} & 0.677 & 0.864 & 0.571 \\
+\texttt{prev\_share\_device} & 0.777 & 0.950 & 0.590 \\
+\texttt{login\_index} & 10.470 & 4.384 & 6.794 \\
+\texttt{is\_first\_login} & 0.238 & 0.392 & 0.340 \\
+\texttt{hours\_since\_last} & 575.335 & 416.119 & 724.153 \\
+\texttt{prev\_fail\_count\_24h} & 0.303 & 0.382 & 0.184 \\
+\texttt{prev\_fail\_share} & 0.250 & 0.411 & 0.201 \\
+\texttt{prev\_logins\_1h} & 0.489 & 0.696 & 0.326 \\
+\texttt{prev\_logins\_24h} & 0.815 & 0.950 & 0.567 \\
+\texttt{ip\_prev\_logins\_1h} & 0.928 & 2.940 & 0.418 \\
+\texttt{prefix\_prev\_logins\_1h} & 19.538 & 44.845 & 0.801 \\
+\texttt{hour} & 12.744 & 10.981 & 13.085 \\
+\texttt{weekday} & 3.834 & 3.987 & 3.986 \\
+\texttt{hour\_sin} & -0.102 & 0.058 & -0.159 \\
+\texttt{hour\_cos} & -0.309 & -0.263 & -0.168 \\
+\texttt{region\_missing} & 0.387 & 0.811 & 0.539 \\
+\texttt{city\_missing} & 0.381 & 0.811 & 0.532 \\
+\texttt{device\_mobile} & 0.652 & 0.923 & 0.142 \\
+\bottomrule
+\end{tabular}
+\end{table}

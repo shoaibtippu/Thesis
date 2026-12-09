@@ -1,0 +1,46 @@
+% Copied from thesis-project/results/latex/tuning_best_params.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Best hyper-parameters of each candidate model, selected on the validation set.}
+\label{tab:tuning_best_params}
+\small\setstretch{1.0}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{Model} & \textbf{Parameter} & \textbf{Value} \\
+\midrule
+Logistic Regression & \texttt{C} & 6.924 \\
+ & \texttt{class\_weight} & none \\
+\midrule
+Random Forest & \texttt{n\_estimators} & 441 \\
+ & \texttt{max\_depth} & 16 \\
+ & \texttt{min\_samples\_leaf} & 1 \\
+ & \texttt{max\_features} & sqrt \\
+ & \texttt{max\_samples} & 0.8342 \\
+ & \texttt{class\_weight} & balanced \\
+\midrule
+XGBoost & \texttt{max\_depth} & 10 \\
+ & \texttt{eta} & 0.01047 \\
+ & \texttt{subsample} & 0.5624 \\
+ & \texttt{colsample\_bytree} & 0.6174 \\
+ & \texttt{min\_child\_weight} & 2.73 \\
+ & \texttt{lambda} & 0.002575 \\
+ & \texttt{alpha} & 0.07082 \\
+ & \texttt{imbalance} & sqrt \\
+ & \texttt{n\_estimators (early stopping)} & 40 \\
+\midrule
+LightGBM & \texttt{num\_leaves} & 198 \\
+ & \texttt{learning\_rate} & 0.01071 \\
+ & \texttt{min\_child\_samples} & 90 \\
+ & \texttt{feature\_fraction} & 0.5225 \\
+ & \texttt{bagging\_fraction} & 0.6098 \\
+ & \texttt{lambda\_l1} & 0.01039 \\
+ & \texttt{lambda\_l2} & 0.0784 \\
+ & \texttt{imbalance} & sqrt \\
+ & \texttt{n\_estimators (early stopping)} & 77 \\
+\midrule
+Isolation Forest & \texttt{n\_estimators} & 473 \\
+ & \texttt{max\_samples} & 274 \\
+ & \texttt{max\_features} & 0.7992 \\
+\bottomrule
+\end{tabular}
+\end{table}

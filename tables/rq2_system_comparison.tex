@@ -1,0 +1,32 @@
+% Copied from thesis-project/results/latex/rq2_system_comparison.tex (values unchanged; the three all-zero static CP-ABE rows are merged into one).
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of static CP-ABE, risk-based authentication alone (RBA-only, challenge at the 95th percentile of genuine validation scores) and risk-adaptive CP-ABE on the test logins, per record tier. Rates (\%) are among sessions that static CP-ABE would let through, with 95\% user-level bootstrap confidence intervals in brackets.}
+\label{tab:rq2_system_comparison}
+\footnotesize\setstretch{1.0}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{System} & \textbf{Tier} & \textbf{Attack IP blocked} & \textbf{ATO blocked} & \textbf{Genuine false challenge} \\
+\midrule
+Static CP-ABE & all tiers & 0.00 \ci{0.00, 0.00} & 0.00 \ci{0.00, 0.00} & 0.00 \ci{0.00, 0.00} \\
+\midrule
+RBA-only (Freeman-Laplace) & routine & 16.76 \ci{15.78, 17.68} & 0.00 \ci{0.00, 0.00} & 5.00 \ci{4.81, 5.21} \\
+ & sensitive & 16.95 \ci{15.53, 18.40} & 0.00 \ci{0.00, 0.00} & 5.11 \ci{4.76, 5.44} \\
+ & restricted & 10.79 \ci{9.00, 12.58} & 0.00 \ci{0.00, 0.00} & 2.64 \ci{2.32, 2.97} \\
+\midrule
+RBA-only (Freeman-global) & routine & 0.70 \ci{0.51, 0.91} & 17.86 \ci{6.90, 32.15} & 5.14 \ci{4.94, 5.33} \\
+ & sensitive & 0.80 \ci{0.51, 1.14} & 16.67 \ci{0.00, 36.36} & 5.08 \ci{4.79, 5.38} \\
+ & restricted & 0.35 \ci{0.04, 0.77} & 0.00 \ci{0.00, 0.00} & 4.91 \ci{4.54, 5.31} \\
+\midrule
+RBA-only (ML score) & routine & 78.29 \ci{77.11, 79.53} & 32.14 \ci{14.81, 48.28} & 5.10 \ci{4.87, 5.36} \\
+ & sensitive & 78.75 \ci{76.92, 80.52} & 33.33 \ci{9.09, 58.33} & 4.98 \ci{4.56, 5.45} \\
+ & restricted & 77.41 \ci{74.49, 79.72} & 100.00 \ci{100.00, 100.00} & 4.00 \ci{3.53, 4.53} \\
+\midrule
+\textbf{Risk-adaptive CP-ABE} & routine & 32.06 \ci{30.81, 33.30} & 0.00 \ci{0.00, 0.00} & 1.04 \ci{0.95, 1.14} \\
+\textbf{(proposed)} & sensitive & 78.75 \ci{76.92, 80.52} & 33.33 \ci{9.09, 58.33} & 4.98 \ci{4.56, 5.45} \\
+ & restricted & 77.41 \ci{74.49, 79.72} & 100.00 \ci{100.00, 100.00} & 4.00 \ci{3.53, 4.53} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

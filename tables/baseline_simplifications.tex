@@ -1,0 +1,21 @@
+% Copied from thesis-project/results/latex/baseline_simplifications.tex (content unchanged; layout and wording lightly edited).
+\begin{table}[!htbp]
+\centering
+\caption{Simplifications of the Freeman et al.\ baseline in this implementation.}
+\label{tab:baseline_simplifications}
+\small\setstretch{1.0}
+\begin{tabular}{@{}p{3.2cm} p{11.6cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Simplification} \\
+\midrule
+Attack distribution & $p(x_k \mid \mathrm{attack})$ is approximated by the global distribution $p(x_k)$, as in Wiefling et al.; no attacker data are used. \\
+User prior & $p(u \mid \mathrm{attack})$ is uniform and $p(u \mid \mathrm{legit})$ is proportional to the user's earlier successful logins + 1; whether this term is used was decided on validation data. \\
+Smoothing & Two variants, each tuned on validation data: add-$\alpha$ smoothing towards a uniform distribution (Freeman-Laplace) and towards the global distribution (Freeman-global). The original smoothing scheme may differ in detail. \\
+Hierarchies & IP address: country $\rightarrow$ ASN $\rightarrow$ IP; user agent: device type $\rightarrow$ OS $\rightarrow$ browser $\rightarrow$ full string, factorised with the chain rule. The two hierarchies are treated as independent (naive Bayes assumption). \\
+Legitimate history & The user's history is all earlier successful logins of that user. Labels are not used, so successful attack logins can enter the history, as they would in deployment. \\
+Global statistics & Fitted once on the training logins (up to $T$) and kept fixed; the original updates them continuously. \\
+Features not used & RTT (unusable in this dataset) and region and city (derived from synthetic IP addresses); no time or velocity features. \\
+Data & Run on the 10\% user sample after removing the catch-all user ID, not on the full population. \\
+\bottomrule
+\end{tabular}
+\end{table}

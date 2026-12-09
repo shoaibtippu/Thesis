@@ -1,0 +1,22 @@
+% Summarised from Table 2.1 (Chapter 2) and from the results of this thesis.
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of the proposed system with related studies, as reported in each study. The two tick columns follow the gap analysis of Chapter~\ref{cha:_literature_review} (Table~\ref{tab:gap-analysis}): login risk scoring and attribute-based encryption.}
+\label{tab:comparison_studies}
+\footnotesize\setstretch{1.0}
+\begin{tabular}{@{}p{2.3cm} p{2.8cm} p{2.2cm} c c p{3.4cm}@{}}
+\toprule
+\textbf{Study} & \textbf{Approach} & \textbf{Data} & \textbf{Login} & \textbf{ABE-} & \textbf{Reported results} \\
+ & & & \textbf{risk} & \textbf{based} & \\
+\midrule
+Freeman et al.~\cite{freeman2016you} & Statistical RBA model & Real login data of a large online service & \cmark & \xmark & Detection of attack logins at low false-positive rates \\
+Wiefling et al.~\cite{wiefling2023pump} & RBA with the Freeman model & 3.3M users, 31.3M login attempts & \cmark & \xmark & Re-authentication rates and attack blocking per risk level \\
+Saleem et al.~\cite{saleem2025ml} & Random Forest with attribute-based authentication & IoT simulation & \xmark & \xmark & Accuracy 86\%, precision 88\%, recall 96\%, latency 112~ms \\
+Ghosh et al.\ (CASE)~\cite{ghosh2022case} & Learned contextual attributes for attribute-based access & Simulation & \xmark & \cmark & Security analysis; overhead \\
+Zheng et al.~\cite{zheng2022trust} & CP-ABE with a trust degree & Simulation & \xmark & \cmark & Security analysis; computation cost \\
+Ding et al.~\cite{ding2026badsabe} & CP-ABE with distributed key generation & Simulation & \xmark & \cmark & Security proof; lower computation cost than compared schemes \\
+\midrule
+\textbf{This thesis} & XGBoost risk level in risk-adaptive CP-ABE session keys & RBA dataset (1,714,382 logins) and Synthea records & \cmark & \cmark & PR-AUC 0.699 against 0.219 for Freeman-Laplace; 78.75\% of attack-IP sessions blocked from sensitive records at 4.98\% false challenges; 28.860~ms per login (median) \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,24 @@
+% Copied from thesis-project/results/latex/rq2x_hybrid_access.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Exploratory analysis (post hoc): share of real test sessions blocked (attack IP, ATO) or wrongly challenged (genuine) per tier, in \%, with the Isolation Forest score, the final model and the hybrid risk level; 95\% user-level bootstrap confidence intervals in brackets.}
+\label{tab:rq2x_hybrid_access}
+\footnotesize\setstretch{1.0}
+\begin{tabular}{@{}llrccc@{}}
+\toprule
+\textbf{Population} & \textbf{Tier} & \textbf{n} & \textbf{Isolation Forest [expl.]} & \textbf{XGBoost (final)} & \textbf{Hybrid [expl.]} \\
+\midrule
+Genuine & routine & 91,047 & 0.79 \ci{0.59, 1.10} & 1.04 \ci{0.95, 1.14} & 0.89 \ci{0.74, 1.08} \\
+ & sensitive & 36,258 & 4.41 \ci{3.96, 4.94} & 4.98 \ci{4.56, 5.45} & 4.38 \ci{4.03, 4.78} \\
+ & restricted & 23,969 & 2.87 \ci{2.45, 3.37} & 4.00 \ci{3.53, 4.53} & 2.94 \ci{2.59, 3.33} \\
+\midrule
+Attack IP & routine & 10,399 & 0.55 \ci{0.34, 0.79} & 32.06 \ci{30.81, 33.30} & 22.99 \ci{21.94, 24.09} \\
+ & sensitive & 4,142 & 3.24 \ci{2.45, 4.08} & 78.75 \ci{76.92, 80.52} & 56.86 \ci{54.65, 58.91} \\
+ & restricted & 2,280 & 1.84 \ci{1.18, 2.54} & 77.41 \ci{74.49, 79.72} & 53.95 \ci{50.71, 56.83} \\
+\midrule
+ATO & routine & 28 & 42.86 \ci{25.00, 59.26} & 0.00 \ci{0.00, 0.00} & 25.00 \ci{10.71, 40.74} \\
+ & sensitive & 12 & 50.00 \ci{27.22, 76.92} & 33.33 \ci{9.09, 58.33} & 50.00 \ci{27.22, 76.92} \\
+ & restricted & 2 & 0.00 \ci{0.00, 0.00} & 100.00 \ci{100.00, 100.00} & 0.00 \ci{0.00, 0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}

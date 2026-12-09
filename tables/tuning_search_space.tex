@@ -1,0 +1,46 @@
+% Copied from thesis-project/results/latex/tuning_search_space.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Hyper-parameter search spaces for the Optuna TPE search. Trials per model: logistic regression 50, random forest 20, XGBoost 50, LightGBM 50, Isolation Forest 50.}
+\label{tab:tuning_search_space}
+\small\setstretch{1.0}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Model} & \textbf{Parameter} & \textbf{Range} & \textbf{Scale} \\
+\midrule
+Logistic regression & \texttt{C} & $10^{-4}$ -- $10^{2}$ & log \\
+ & \texttt{class\_weight} & none, balanced & categorical \\
+\midrule
+Random forest & \texttt{n\_estimators} & 100 -- 500 & linear \\
+ & \texttt{max\_depth} & 6 -- 30 & linear \\
+ & \texttt{min\_samples\_leaf} & 1 -- 200 & log \\
+ & \texttt{max\_features} & sqrt, 0.3, 0.5 & categorical \\
+ & \texttt{max\_samples} & 0.2 -- 1.0 & linear \\
+ & \texttt{class\_weight} & none, balanced, balanced\_subsample & categorical \\
+\midrule
+XGBoost & \texttt{max\_depth} & 3 -- 10 & linear \\
+ & \texttt{eta} & 0.01 -- 0.2 & log \\
+ & \texttt{subsample} & 0.5 -- 1.0 & linear \\
+ & \texttt{colsample\_bytree} & 0.5 -- 1.0 & linear \\
+ & \texttt{min\_child\_weight} & 1 -- 100 & log \\
+ & \texttt{lambda} & $10^{-3}$ -- 10 & log \\
+ & \texttt{alpha} & $10^{-3}$ -- 10 & log \\
+ & imbalance & none, $\sqrt{\mathit{neg}/\mathit{pos}}$, $\mathit{neg}/\mathit{pos}$ & categorical \\
+ & \texttt{n\_estimators} & $\leq$ 2000, early stopping (50 rounds) & -- \\
+\midrule
+LightGBM & \texttt{num\_leaves} & 15 -- 255 & linear \\
+ & \texttt{learning\_rate} & 0.01 -- 0.2 & log \\
+ & \texttt{min\_child\_samples} & 20 -- 500 & linear \\
+ & \texttt{feature\_fraction} & 0.5 -- 1.0 & linear \\
+ & \texttt{bagging\_fraction} & 0.5 -- 1.0 & linear \\
+ & \texttt{lambda\_l1} & $10^{-3}$ -- 10 & log \\
+ & \texttt{lambda\_l2} & $10^{-3}$ -- 10 & log \\
+ & imbalance & none, $\sqrt{\mathit{neg}/\mathit{pos}}$, $\mathit{neg}/\mathit{pos}$ & categorical \\
+ & \texttt{n\_estimators} & $\leq$ 2000, early stopping (50 rounds) & -- \\
+\midrule
+Isolation Forest & \texttt{n\_estimators} & 100 -- 500 & linear \\
+ & \texttt{max\_samples} & 256 -- 65536 & log \\
+ & \texttt{max\_features} & 0.5 -- 1.0 & linear \\
+\bottomrule
+\end{tabular}
+\end{table}

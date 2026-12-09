@@ -1,0 +1,37 @@
+% Compiled from thesis-project/results/latex/rq1_test_results.tex, rq1_ato_only.tex, rq2_misuse_freeman.tex and rq2_system_comparison.tex (values unchanged).
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of the proposed system with the baselines on the test data. Upper part: the final model and the two Freeman baselines as risk scores (detection on the main label and on account takeovers, and simulated misuse blocked from sensitive records by risk-adaptive CP-ABE with each score). Lower part: the access-control systems, for sessions that static CP-ABE would let through. Rates in \%; 95\% bootstrap confidence intervals are given in the source tables.}
+\label{tab:comparison_baselines}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textit{Risk scores}} \\
+\textbf{Metric} & \textbf{XGBoost (final)} & \textbf{Freeman-Laplace} & \textbf{Freeman-global} \\
+\midrule
+PR-AUC, main label & \textbf{0.699} & 0.219 & 0.110 \\
+ROC-AUC, main label & \textbf{0.941} & 0.729 & 0.506 \\
+Recall at 1\% FPR, main label & \textbf{0.308} & 0.038 & 0.001 \\
+ROC-AUC, account takeovers & \textbf{0.848} & 0.251 & 0.815 \\
+Simulated misuse blocked, easy & 13.56 & 9.07 & \textbf{50.25} \\
+Simulated misuse blocked, medium & 8.57 & 0.83 & \textbf{31.36} \\
+Simulated misuse blocked, hard & 5.86 & 4.07 & \textbf{18.00} \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textit{Access-control systems}} \\
+\textbf{Metric} & \textbf{Static} & \textbf{RBA-only} & \textbf{RBA-only} & \textbf{RBA-only} & \textbf{Risk-adaptive} \\
+ & \textbf{CP-ABE} & \textbf{(Freeman-Laplace)} & \textbf{(Freeman-global)} & \textbf{(ML score)} & \textbf{CP-ABE (proposed)} \\
+\midrule
+Attack IP blocked, sensitive & 0.00 & 16.95 & 0.80 & 78.75 & \textbf{78.75} \\
+ATO blocked, sensitive & 0.00 & 0.00 & 16.67 & 33.33 & \textbf{33.33} \\
+Genuine false challenge, sensitive & 0.00 & 5.11 & 5.08 & 4.98 & 4.98 \\
+Genuine false challenge, routine & 0.00 & 5.00 & 5.14 & 5.10 & \textbf{1.04} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

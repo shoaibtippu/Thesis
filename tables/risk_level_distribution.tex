@@ -1,0 +1,18 @@
+% Copied from thesis-project/results/latex/risk_level_distribution.tex (values unchanged; rearranged with one row per class).
+\begin{table}[!htbp]
+\centering
+\caption{Risk levels assigned to test logins with thresholds at the 95th and 99th percentiles of genuine validation scores: number of logins and share (\%), with 95\% user-level bootstrap confidence intervals in brackets.}
+\label{tab:risk_level_distribution}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{RISKLOW}} & \multicolumn{2}{c}{\textbf{RISKMEDIUM}} & \multicolumn{2}{c}{\textbf{RISKHIGH}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\textbf{Class} & \textbf{Logins} & \textbf{Share (\%)} & \textbf{Logins} & \textbf{Share (\%)} & \textbf{Logins} & \textbf{Share (\%)} \\
+\midrule
+Genuine & 86,403 & 94.90 \ci{94.64, 95.13} & 3,694 & 4.06 \ci{3.85, 4.29} & 950 & 1.04 \ci{0.95, 1.14} \\
+Attack IP & 2,258 & 21.71 \ci{20.47, 22.89} & 4,807 & 46.23 \ci{44.96, 47.60} & 3,334 & 32.06 \ci{30.81, 33.30} \\
+ATO & 19 & 67.86 \ci{51.72, 85.19} & 9 & 32.14 \ci{14.81, 48.28} & 0 & 0.00 \ci{0.00, 0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}

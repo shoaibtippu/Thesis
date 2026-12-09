@@ -1,0 +1,31 @@
+% Copied from thesis-project/results/latex/baseline_smoothing_val.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Variants of the Freeman et al.\ baseline on the validation data: smoothing type, smoothing strength $\alpha$ and user term.}
+\label{tab:baseline_smoothing_val}
+\footnotesize\setstretch{1.0}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrcrrrrrl@{}}
+\toprule
+ & & & \multicolumn{3}{c}{\textbf{Main label}} & \multicolumn{2}{c}{\textbf{ATO}} & \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+\textbf{Smoothing} & $\boldsymbol{\alpha}$ & \textbf{User term} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Rec.@1\%} & \textbf{ROC-AUC} & \textbf{Rec.@5\%} & \textbf{Chosen as} \\
+\midrule
+Uniform (Laplace) & 1.000 & no & 0.719 & 0.209 & 0.036 & 0.256 & 0.000 &  \\
+Uniform (Laplace) & 1.000 & yes & 0.726 & 0.213 & 0.037 & 0.284 & 0.000 & Freeman-Laplace \\
+Uniform (Laplace) & 0.100 & no & 0.704 & 0.206 & 0.036 & 0.465 & 0.000 &  \\
+Uniform (Laplace) & 0.100 & yes & 0.709 & 0.208 & 0.036 & 0.476 & 0.000 &  \\
+Uniform (Laplace) & 0.010 & no & 0.685 & 0.201 & 0.036 & 0.570 & 0.000 &  \\
+Uniform (Laplace) & 0.010 & yes & 0.691 & 0.204 & 0.036 & 0.574 & 0.000 &  \\
+Uniform (Laplace) & 0.001 & no & 0.681 & 0.198 & 0.033 & 0.608 & 0.000 &  \\
+Uniform (Laplace) & 0.001 & yes & 0.688 & 0.201 & 0.034 & 0.610 & 0.000 &  \\
+Global prior & 1.000 & no & 0.533 & 0.116 & 0.001 & 0.768 & 0.207 &  \\
+Global prior & 1.000 & yes & 0.565 & 0.127 & 0.001 & 0.785 & 0.379 &  \\
+Global prior & 0.100 & no & 0.489 & 0.103 & 0.000 & 0.776 & 0.207 &  \\
+Global prior & 0.100 & yes & 0.501 & 0.106 & 0.001 & 0.789 & 0.241 & Freeman-global \\
+Global prior & 0.010 & no & 0.477 & 0.103 & 0.000 & 0.763 & 0.207 &  \\
+Global prior & 0.010 & yes & 0.486 & 0.105 & 0.001 & 0.773 & 0.241 &  \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

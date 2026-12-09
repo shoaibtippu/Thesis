@@ -1,0 +1,29 @@
+% Copied from thesis-project/results/latex/rq3_static_vs_adaptive.tex (values unchanged; the separate mean columns for static policies and the extra-ms-on-means column are omitted).
+\begin{table}[!htbp]
+\centering
+\caption{Cost (ms) of KeyGen, Encrypt and Decrypt with static and risk-adaptive policies over 30 measured runs: median, 95th percentile (P95), mean of the risk-adaptive policy with its 95\% bootstrap confidence interval, and the extra cost of the risk attribute (median difference in ms and mean difference in \%).}
+\label{tab:rq3_static_vs_adaptive}
+\footnotesize\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Median}} & \multicolumn{2}{c}{\textbf{P95}} & \textbf{Mean, adaptive} & \multicolumn{2}{c}{\textbf{Extra}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){8-9}
+\textbf{Tier} & \textbf{Operation} & \textbf{Static} & \textbf{Adaptive} & \textbf{Static} & \textbf{Adaptive} & \textbf{[95\% CI]} & \textbf{ms (median)} & \textbf{\% (mean)} \\
+\midrule
+Routine & KeyGen & 8.248 & 11.110 & 8.307 & 11.208 & 11.13 [11.09, 11.19] & 2.862 & 34.775 \\
+ & Encrypt & 12.371 & 19.329 & 13.165 & 20.109 & 19.38 [19.26, 19.51] & 6.958 & 55.778 \\
+ & Decrypt & 4.669 & 6.362 & 5.145 & 6.977 & 6.44 [6.36, 6.53] & 1.693 & 36.707 \\
+\midrule
+Sensitive & KeyGen & 8.246 & 11.390 & 8.370 & 11.524 & 11.39 [11.36, 11.42] & 3.144 & 38.246 \\
+ & Encrypt & 8.691 & 12.128 & 9.380 & 12.693 & 12.21 [12.13, 12.32] & 3.437 & 39.319 \\
+ & Decrypt & 4.339 & 5.653 & 5.047 & 6.133 & 5.69 [5.63, 5.76] & 1.314 & 28.889 \\
+\midrule
+Restricted & KeyGen & 11.323 & 14.618 & 11.423 & 14.753 & 14.63 [14.60, 14.66] & 3.295 & 29.190 \\
+ & Encrypt & 12.095 & 15.651 & 12.688 & 16.105 & 15.73 [15.64, 15.82] & 3.556 & 29.078 \\
+ & Decrypt & 5.619 & 6.963 & 6.128 & 7.817 & 7.07 [6.96, 7.18] & 1.344 & 24.127 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

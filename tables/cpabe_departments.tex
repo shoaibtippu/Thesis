@@ -1,0 +1,18 @@
+% Copied from thesis-project/results/latex/cpabe_departments.tex (rule unchanged; patient counts kept; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Department assignment rule for the Synthea patients. A patient belongs to the first department in this order for which one of their conditions matches a keyword (case-insensitive).}
+\label{tab:cpabe_departments}
+\small\setstretch{1.0}
+\begin{tabular}{@{}c l p{8.4cm} r@{}}
+\toprule
+\textbf{Order} & \textbf{Department} & \textbf{Condition keywords} & \textbf{Patients} \\
+\midrule
+1 & ONCOLOGY & malignant neoplasm, carcinoma, leukemia, multiple myeloma, lung cancer (not ``suspected''), neoplasm of prostate & 36 \\
+2 & NEPHROLOGY & chronic kidney disease, end-stage renal, renal transplant, kidney transplant, transplantation of kidney & 59 \\
+3 & CARDIOLOGY & myocardial infarction, heart failure, ischemic heart, atrial fibrillation, valve stenosis or regurgitation, coronary artery bypass, preinfarction & 98 \\
+4 & PULMONOLOGY & chronic obstructive bronchitis, emphysema, asthma & 66 \\
+5 & GENERAL & no match & 741 \\
+\bottomrule
+\end{tabular}
+\end{table}

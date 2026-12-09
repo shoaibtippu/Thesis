@@ -1,0 +1,20 @@
+% Copied from thesis-project/results/latex/split_summary.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Training, validation and test sets after the user and time split, and the full-timeline test set used for the account-takeover analysis.}
+\label{tab:split_summary}
+\footnotesize\setstretch{1.0}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{3.3cm}rrrrrrcc@{}}
+\toprule
+\textbf{Set} & \textbf{Users} & \textbf{Logins} & \textbf{Attack-IP} & \textbf{ATO} & \textbf{Positive} & \textbf{First} & \textbf{From} & \textbf{To} \\
+ & & & \textbf{logins} & \textbf{logins} & \textbf{(\%)} & \textbf{login (\%)} & & \\
+\midrule
+Training & 196,773 & 723,539 & 55,457 & 79 & 7.670 & 27.200 & 2020-02-03 & 2020-11-01 \\
+Validation & 38,975 & 102,165 & 10,319 & 1 & 10.100 & 20.110 & 2020-11-01 & 2021-02-28 \\
+Test & 39,248 & 101,448 & 10,400 & 2 & 10.250 & 20.320 & 2020-11-01 & 2021-02-28 \\
+Test users, full timeline (ATO analysis) & 86,122 & 339,114 & 28,988 & 28 & 8.550 & 25.400 & 2020-02-03 & 2021-02-28 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

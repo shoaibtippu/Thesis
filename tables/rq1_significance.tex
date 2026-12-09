@@ -1,0 +1,27 @@
+% Copied from thesis-project/results/latex/rq1_significance.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Differences between models on the test set (model a minus model b) with 95\% paired user-level bootstrap confidence intervals, bootstrap p-values and DeLong p-values for ROC-AUC.}
+\label{tab:rq1_significance}
+\footnotesize\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrcll@{}}
+\toprule
+\textbf{Comparison (a vs b)} & \textbf{Metric} & \textbf{a} & \textbf{b} & \textbf{Difference} & \textbf{95\% CI} & \textbf{$p$ (bootstrap)} & \textbf{$p$ (DeLong)} \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Main label}} \\
+XGBoost vs Freeman-Laplace & ROC-AUC & 0.941 & 0.729 & 0.213 & [0.203, 0.223] & $<0.001$ & $<10^{-300}$ \\
+ & PR-AUC & 0.699 & 0.219 & 0.480 & [0.465, 0.495] & $<0.001$ & \\
+XGBoost vs LightGBM & ROC-AUC & 0.941 & 0.933 & 0.008 & [0.006, 0.010] & $<0.001$ & $5.63\times10^{-57}$ \\
+ & PR-AUC & 0.699 & 0.657 & 0.041 & [0.036, 0.047] & $<0.001$ & \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Account takeover (28 ATO logins)}} \\
+XGBoost vs Freeman-global & ROC-AUC & 0.848 & 0.815 & 0.033 & [$-$0.023, 0.086] & 0.282 & 0.334 \\
+ & PR-AUC & 0.00030 & 0.00040 & $-$0.00010 & [$-$0.00049, 0.00004] & 0.170 & \\
+LightGBM vs Freeman-global & ROC-AUC & 0.936 & 0.815 & 0.121 & [0.064, 0.175] & $<0.001$ & $4.09\times10^{-4}$ \\
+ & PR-AUC & 0.00074 & 0.00040 & 0.00033 & [$-$0.00007, 0.00066] & 0.092 & \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

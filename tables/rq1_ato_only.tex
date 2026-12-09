@@ -1,0 +1,27 @@
+% Copied from thesis-project/results/latex/rq1_ato_only.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Account-takeover detection on the test users' full timeline (28 ATO logins), with 95\% user-level bootstrap confidence intervals in brackets. PR-AUC is shown unrounded; the base rate is 0.000090. ``Flagged'' and precision use the validation 1\%-FPR threshold of each model.}
+\label{tab:rq1_ato_only}
+\footnotesize\setstretch{1.0}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Recall@1\%} & \textbf{Recall@5\%} & \textbf{Flagged@thr} & \textbf{Prec.@thr} \\
+\midrule
+Logistic regression & 0.721 & 0.00028 & 0.071 & 0.071 & 2/28 & 0.00051 \\
+ & \ci{0.672, 0.769} & & \ci{0.000, 0.167} & \ci{0.000, 0.167} & & \\[2pt]
+Random forest & 0.906 & 0.00046 & 0.000 & 0.000 & 0/28 & 0.00000 \\
+ & \ci{0.896, 0.917} & & \ci{0.000, 0.000} & \ci{0.000, 0.000} & & \\[2pt]
+\textbf{XGBoost} & 0.848 & 0.00030 & 0.000 & 0.179 & 0/28 & 0.00000 \\
+ & \ci{0.821, 0.875} & & \ci{0.000, 0.000} & \ci{0.033, 0.310} & & \\[2pt]
+LightGBM & 0.936 & 0.00074 & 0.000 & 0.393 & 5/28 & 0.00064 \\
+ & \ci{0.922, 0.950} & & \ci{0.000, 0.000} & \ci{0.222, 0.593} & & \\[2pt]
+Isolation Forest & 0.838 & 0.00297 & 0.500 & 0.571 & 12/28 & 0.00560 \\
+ & \ci{0.754, 0.917} & & \ci{0.281, 0.667} & \ci{0.400, 0.760} & & \\[2pt]
+Freeman-Laplace & 0.251 & 0.00006 & 0.000 & 0.000 & 0/28 & 0.00000 \\
+ & \ci{0.222, 0.283} & & \ci{0.000, 0.000} & \ci{0.000, 0.000} & & \\[2pt]
+Freeman-global & 0.815 & 0.00040 & 0.036 & 0.250 & 1/28 & 0.00058 \\
+ & \ci{0.760, 0.875} & & \ci{0.000, 0.125} & \ci{0.100, 0.417} & & \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,22 @@
+% Copied from thesis-project/results/latex/rq3_end_to_end.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{End-to-end latency (ms) per login of risk-adaptive CP-ABE by component over 200 logins, with the device-side (decryption-only) cost, compared with static CP-ABE. CI: 95\% bootstrap confidence interval of the mean.}
+\label{tab:rq3_end_to_end}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Component} & \textbf{Mean} & \textbf{SD} & \textbf{Median} & \textbf{P95} & \textbf{Mean 95\% CI} \\
+\midrule
+Feature computation & 5.935 & 0.733 & 5.884 & 6.987 & [5.833, 6.043] \\
+Model inference & 0.955 & 0.185 & 0.877 & 1.303 & [0.928, 0.980] \\
+Risk-level assignment & 0.029 & 0.006 & 0.027 & 0.040 & [0.028, 0.030] \\
+Session KeyGen & 15.208 & 2.611 & 15.029 & 20.431 & [14.848, 15.615] \\
+Decrypt (routine record) & 7.331 & 5.761 & 6.832 & 7.792 & [6.828, 8.269] \\
+\midrule
+\textbf{Total, risk-adaptive} & \textbf{29.457} & 6.831 & \textbf{28.860} & 35.387 & [28.656, 30.650] \\
+Device side only: Decrypt, risk-adaptive & 7.331 & 5.761 & 6.832 & 7.792 & [6.828, 8.269] \\
+Static CP-ABE: Decrypt only & 2.717 & 0.138 & 2.691 & 2.928 & [2.701, 2.738] \\
+\bottomrule
+\end{tabular}
+\end{table}

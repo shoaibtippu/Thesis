@@ -1,0 +1,14 @@
+% Copied from thesis-project/results/latex/rq1_latency.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Scoring time (ms) of the final model per login: one login at a time on a single thread (1,000 logins; median, mean, 95th percentile) and in batches.}
+\label{tab:rq1_latency}
+\small\setstretch{1.0}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model} & \textbf{Single, median} & \textbf{Single, mean} & \textbf{Single, P95} & \textbf{Batch, per login} \\
+\midrule
+XGBoost & 0.204 & 0.214 & 0.271 & 0.003 \\
+\bottomrule
+\end{tabular}
+\end{table}

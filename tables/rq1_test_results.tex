@@ -1,0 +1,30 @@
+% Copied from thesis-project/results/latex/rq1_test_results.tex (values unchanged; layout edited).
+\begin{table}[!htbp]
+\centering
+\caption{Test-set results for the main label (attack IP or account takeover), with 95\% user-level bootstrap confidence intervals in brackets. Precision, recall, F1 and FPR at ``thr'' use the threshold that gives a 1\% false-positive rate on the validation set.}
+\label{tab:rq1_test_results}
+\footnotesize\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Recall@1\%} & \textbf{Recall@5\%} & \textbf{Prec.@thr} & \textbf{Recall@thr} & \textbf{F1@thr} & \textbf{FPR@thr} \\
+\midrule
+Logistic regression & 0.840 & 0.296 & 0.029 & 0.168 & 0.255 & 0.029 & 0.052 & 0.010 \\
+ & \ci{0.833, 0.846} & \ci{0.285, 0.307} & \ci{0.025, 0.033} & \ci{0.149, 0.190} & \ci{0.225, 0.286} & \ci{0.025, 0.032} & \ci{0.045, 0.058} & \ci{0.009, 0.010} \\[2pt]
+Random forest & 0.920 & 0.630 & 0.285 & 0.604 & 0.759 & 0.292 & 0.421 & 0.011 \\
+ & \ci{0.916, 0.925} & \ci{0.615, 0.645} & \ci{0.265, 0.305} & \ci{0.588, 0.620} & \ci{0.741, 0.778} & \ci{0.279, 0.303} & \ci{0.407, 0.435} & \ci{0.010, 0.012} \\[2pt]
+\textbf{XGBoost} & \textbf{0.941} & \textbf{0.699} & \textbf{0.308} & \textbf{0.777} & \textbf{0.778} & \textbf{0.321} & \textbf{0.454} & 0.010 \\
+ & \ci{0.936, 0.945} & \ci{0.685, 0.713} & \ci{0.281, 0.334} & \ci{0.752, 0.795} & \ci{0.760, 0.797} & \ci{0.308, 0.332} & \ci{0.440, 0.467} & \ci{0.009, 0.011} \\[2pt]
+LightGBM & 0.933 & 0.657 & 0.284 & 0.637 & 0.757 & 0.296 & 0.426 & 0.011 \\
+ & \ci{0.929, 0.937} & \ci{0.642, 0.673} & \ci{0.265, 0.303} & \ci{0.618, 0.657} & \ci{0.739, 0.776} & \ci{0.283, 0.309} & \ci{0.411, 0.441} & \ci{0.010, 0.012} \\[2pt]
+Isolation Forest & 0.516 & 0.099 & 0.007 & 0.038 & 0.075 & 0.006 & 0.010 & 0.008 \\
+ & \ci{0.508, 0.524} & \ci{0.094, 0.103} & \ci{0.004, 0.011} & \ci{0.032, 0.045} & \ci{0.046, 0.117} & \ci{0.004, 0.008} & \ci{0.007, 0.015} & \ci{0.006, 0.011} \\[2pt]
+Freeman-Laplace & 0.729 & 0.219 & 0.038 & 0.168 & 0.306 & 0.039 & 0.069 & 0.010 \\
+ & \ci{0.717, 0.739} & \ci{0.210, 0.227} & \ci{0.032, 0.045} & \ci{0.158, 0.178} & \ci{0.275, 0.337} & \ci{0.034, 0.044} & \ci{0.060, 0.077} & \ci{0.009, 0.011} \\[2pt]
+Freeman-global & 0.506 & 0.110 & 0.001 & 0.007 & 0.012 & 0.001 & 0.002 & 0.010 \\
+ & \ci{0.498, 0.515} & \ci{0.107, 0.113} & \ci{0.000, 0.002} & \ci{0.005, 0.009} & \ci{0.005, 0.020} & \ci{0.000, 0.002} & \ci{0.001, 0.003} & \ci{0.009, 0.011} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
