@@ -101,7 +101,7 @@ infrastructure. Signcryption performs encryption and authentication in one step,
 computation on constrained devices, and the linkability mechanism rejects replayed messages by
 binding each one to a session token.
 
-Both schemes give strong guarantees about identity and data origin, but each accepts or rejects
+Both schemes give strong assurance about identity and data origin, but each accepts or rejects
 a request from key material alone. The linkability check of PQ-CLSCL reacts only to repeated
 messages, so an attacker who sends a new message with a stolen credential passes every check.
 
@@ -134,10 +134,10 @@ new for the user raise the risk~\cite{freeman2016you}. Wiefling et al. found tha
 services, including Google and Amazon, already use RBA~\cite{wiefling2019wild}, and that users
 perceive RBA as more usable than equivalent two-factor authentication and more secure than
 password-only authentication~\cite{wiefling2020usability}. In a long-term study of a large
-online service with 3.3 million users and 31.3 million login attempts, they grouped risk scores
+online service with 3.3 million users and 31.3 million login attempts, they grouped risk scores % VERIFY: figures as reported in wiefling2023pump; the released dataset itself has 31,269,264 rows and 4,304,857 users
 into low, medium and high levels, requested re-authentication for risky logins, and proposed a
 machine learning method for tuning RBA configurations~\cite{wiefling2023pump}. They also
-released a synthesised dataset of over 33 million login attempts that preserves the
+released a synthesised dataset of 31,269,264 login attempts from 4,304,857 users that preserves the
 characteristics of the original data~\cite{wiefling2022rbadataset}. This dataset and the
 Freeman et al. model provide, respectively, the training data and the baseline for the risk
 model in this thesis.
@@ -182,7 +182,7 @@ Together with the adaptive authentication of Mavhemwa et al. reviewed in
 Section~\ref{sec:auth-iomt}, these systems show that machine learning can make accurate and
 adaptive security decisions in the IoMT. Each of them, however, acts at the detection, policy
 or authentication layer, so data remains readable by any session that passes the checkpoint.
-A CP-ABE key that cannot decrypt sensitive data gives a guarantee that holds even if the
+A CP-ABE key that cannot decrypt sensitive data gives protection that holds even if the
 detection layer is deceived, and this is the reason for enforcing the risk decision
 cryptographically in this thesis.
 
@@ -249,7 +249,7 @@ Table~\ref{tab:related-work} compares the fifteen works closest to this thesis w
 \hline
 15 & Saleem et al.~\cite{saleem2025ml} / 2025 & Random Forest, attribute-based authentication & Hybrid ML model that admits or rejects IoT sessions & User attributes, login patterns, behaviour & IoT simulation & Accuracy 86\%, precision 88\%, recall 96\%, latency 112~ms & Admitted sessions decrypt freely; generic IoT, not medical \\
 \hline
-\textbf{16} & \textbf{This Thesis} & \textbf{LightGBM risk model, CP-ABE} & \textbf{Login risk level embedded as a CP-ABE attribute in short-lived session keys} & \textbf{Login context, user history} & \textbf{Synthesised RBA dataset ($>$33M attempts); Synthea records} & \textbf{AUC, attack block rate, false challenge rate, cryptographic cost} & \textbf{Risk assessed at login only; an attacker who reproduces the user's login context may receive a low-risk key} \\
+\textbf{16} & \textbf{This Thesis} & \textbf{XGBoost risk model, CP-ABE} & \textbf{Login risk level embedded as a CP-ABE attribute in short-lived session keys} & \textbf{Login context, user history} & \textbf{Synthesised RBA dataset (31.3M attempts, 4.3M users); Synthea records} & \textbf{PR-AUC, ROC-AUC, attack block rate, false challenge rate, cryptographic cost} & \textbf{Risk assessed at login only; an attacker who reproduces the user's login context may receive a low-risk key} \\
 \hline
 \end{longtable}
 \end{landscape}
@@ -294,9 +294,9 @@ Saleem et al.~\cite{saleem2025ml}              & \xmark & \xmark & \xmark & \cma
 {\footnotesize $^{a}$~Machine learning is used to tune the RBA configuration, not to score logins.}
 \end{table}
 
-\paragraph{Static cryptographic access control.} Every CP-ABE scheme reviewed in this chapter grants decryption to any session holding the required attributes. Ding et al.\ combine CP-ABE with distributed key generation and policy hiding~\cite{ding2026badsabe}, and Liang et al.\ extend CP-ABE with privacy-preserving revocation~\cite{liang2024access}; both give strong cryptographic guarantees about who may hold a key, but they make no distinction between a key used by the legitimate holder and the same key used by an attacker who stole it. The context- and trust-aware schemes of Arfaoui et al., Ghosh et al.\ and Zheng et al.\ move closer by embedding dynamic attributes in the access structure~\cite{arfaoui2020context,ghosh2022case,zheng2022trust}, yet none of them derives the dynamic attribute from an ML-scored login risk or evaluates the scheme against an RBA baseline. No reviewed CP-ABE scheme makes the encryption layer aware of the conditions under which a credential is being presented.
+\paragraph{Static cryptographic access control.} Every CP-ABE scheme reviewed in this chapter grants decryption to any session holding the required attributes. Ding et al.\ combine CP-ABE with distributed key generation and policy hiding~\cite{ding2026badsabe}, and Liang et al.\ extend CP-ABE with privacy-preserving revocation~\cite{liang2024access}; both give strong cryptographic assurance about who may hold a key, but they make no distinction between a key used by the legitimate holder and the same key used by an attacker who stole it. The context- and trust-aware schemes of Arfaoui et al., Ghosh et al.\ and Zheng et al.\ move closer by embedding dynamic attributes in the access structure~\cite{arfaoui2020context,ghosh2022case,zheng2022trust}, yet none of them derives the dynamic attribute from an ML-scored login risk or evaluates the scheme against an RBA baseline. No reviewed CP-ABE scheme makes the encryption layer aware of the conditions under which a credential is being presented.
 
-\paragraph{Authentication that stops at the login boundary.} Authentication schemes give reliable assurance of identity but make a one-time binary decision. ASMR and PQ-CLSCL both give strong identity and data-origin guarantees in the IoMT, but their decision ends at the message: once a session is admitted, neither scheme has any influence over what it may decrypt~\cite{xu2025asmr,xu2025pqclscl}. RBA systems, including the Freeman et al.\ model and the Wiefling et al.\ deployment, challenge risky logins with an additional factor, but a login that passes is then admitted with the full rights of the account~\cite{freeman2016you,wiefling2023pump}. The risk score has no subsequent effect on the data layer.
+\paragraph{Authentication that stops at the login boundary.} Authentication schemes give reliable assurance of identity but make a one-time binary decision. ASMR and PQ-CLSCL both give strong identity and data-origin assurance in the IoMT, but their decision ends at the message: once a session is admitted, neither scheme has any influence over what it may decrypt~\cite{xu2025asmr,xu2025pqclscl}. RBA systems, including the Freeman et al.\ model and the Wiefling et al.\ deployment, challenge risky logins with an additional factor, but a login that passes is then admitted with the full rights of the account~\cite{freeman2016you,wiefling2023pump}. The risk score has no subsequent effect on the data layer.
 
 \paragraph{ML risk scoring without an established RBA baseline.} Machine learning has been applied to security decisions in the IoMT, covering threat detection, policy inference and access control~\cite{ullah2025interpretable,anjum2025blockchain,nowrozy2025caabac,saleem2025ml}. The adaptive authentication prototype of Mavhemwa et al.\ applies Na\"ive Bayes for continuous risk assessment in the IoMT~\cite{mavhemwa2025naivebayes}. None of these studies compares a machine learning model against the statistical RBA model of Freeman et al.\ on a large-scale login dataset. Whether a learned model identifies credential-misuse attempts more accurately than the statistical baseline, on the same data, has not been established in the reviewed literature.
 

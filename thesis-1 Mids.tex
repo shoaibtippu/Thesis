@@ -196,7 +196,7 @@
     \chapter*{Acknowledgement} % (fold)
     \markboth{}{}
     \label{ack:acknowledgement}    
-    \normalsize {I would like to express my profound gratitude to my thesis supervisor Dr. Maria Zuraiz, for her guidance, supervision and support throughout this study. Her expertise and constructive feedback have been invaluable in shaping this research. I would like to thank SZABIST University, Islamabad for providing an excellent study environment which no doubt added value to my future career and endeavors. I am thankful to the faculty of the Department of Computer Science especially Dr. Muhammad Usman, Associate Dean, Faculty of Computing and Engineering Sciences, Dr. Tazeen Athar, HoD (CS) and Dr. Danish Mahmood, PM (MSCS) for the continued academic support throughout my stay at SZABIST University.}
+    \normalsize {I would like to express my profound gratitude to my thesis supervisor Dr. Maria Zuraiz, for her guidance, supervision and support throughout this study. Her expertise and constructive feedback have been invaluable in shaping this research. I would like to thank SZABIST University, Islamabad for providing an excellent study environment which no doubt added value to my future career and endeavours. I am thankful to the faculty of the Department of Computer Science especially Dr. Muhammad Usman, Associate Dean, Faculty of Computing and Engineering Sciences, Dr. Tazeen Athar, HoD (CS) and Dr. Danish Mahmood, PM (MSCS) for the continued academic support throughout my stay at SZABIST University.}
     
     \newpage
     
@@ -217,33 +217,42 @@
     \item[CBC] Cipher Block Chaining
     \item[CI] Confidence Interval
     \item[CP-ABE] Ciphertext-Policy Attribute-Based Encryption
+    \item[CPU] Central Processing Unit
+    \item[CSV] Comma-Separated Values
     \item[EHR] Electronic Health Record
     \item[FPR] False Positive Rate
     \item[FRR] False Rejection Rate
     \item[GAN] Generative Adversarial Network
-    \item[GCM] Galois/Counter Mode
     \item[GPT] Generative Pre-trained Transformer
+    \item[HIV] Human Immunodeficiency Virus
     \item[HMAC] Hash-based Message Authentication Code
+    \item[ID] Identifier
     \item[IoMT] Internet of Medical Things
     \item[IoT] Internet of Things
     \item[IP] Internet Protocol
     \item[JSON] JavaScript Object Notation
     \item[KP-ABE] Key-Policy Attribute-Based Encryption
     \item[LIME] Local Interpretable Model-Agnostic Explanations
+    \item[MAC] Message Authentication Code
     \item[ML] Machine Learning
     \item[MLWE] Module Learning With Errors
+    \item[OS] Operating System
     \item[P95] 95th Percentile
     \item[PAFR-ABE] Privacy-preserving Authentication and Flexible Revocation ABE
-    \item[PHR] Personal Health Record
+    \item[PKCS] Public-Key Cryptography Standards
     \item[PQ-CLSCL] Post-Quantum Certificateless Signcryption with Linkability
     \item[PR-AUC] Precision-Recall Area Under the Curve
+    \item[RAM] Random-Access Memory
     \item[RBA] Risk-Based Authentication
     \item[ROC] Receiver Operating Characteristic
+    \item[ROC-AUC] Area Under the ROC Curve
+    \item[RTT] Round-Trip Time
     \item[SD] Standard Deviation
+    \item[SHA] Secure Hash Algorithm
     \item[SHAP] Shapley Additive Explanations
     \item[SMOTE] Synthetic Minority Over-sampling Technique
-    \item[SSO] Single Sign-On
     \item[TPE] Tree-structured Parzen Estimator
+    \item[TPR] True Positive Rate
     \item[UTC] Coordinated Universal Time
     \item[ZKP] Zero-Knowledge Proof
     }
@@ -265,11 +274,9 @@
     \pdfbookmark[0]{Abstract}{abstract}
     \chapter*{Abstract}
     \markboth{}{}
-The Internet of Medical Things (IoMT) has transformed healthcare by connecting patients, devices, and clinical systems in real time. This connectivity, however, introduces a critical security vulnerability: stolen credentials can be used to log into IoMT systems and decrypt sensitive patient records, because existing access control schemes grant decryption based on credential attributes alone, without considering the context in which those credentials are being used. Ciphertext-policy attribute-based encryption (CP-ABE), including the state-of-the-art scheme of Ding et al., enforces access cryptographically but treats every authenticated session identically regardless of the contextual risk of the access attempt. Risk-based authentication (RBA) scores login attempts using contextual signals such as IP address, country, device, and login history, and can detect anomalous access patterns, but RBA decisions do not propagate to the encryption layer.
+In the Internet of Medical Things (IoMT), a stolen credential that carries valid attributes can decrypt every patient record its owner can read. Ciphertext-policy attribute-based encryption (CP-ABE) decides access from key attributes alone, and risk-based authentication (RBA) assesses the context of a login but does not affect what the encryption layer allows. This thesis proposes a risk-adaptive CP-ABE framework that connects the two. A machine learning model scores each login from its context and the user's login history, the score is mapped to a low, medium or high risk level, and the level is embedded as an attribute in a short-lived CP-ABE session key. Records are encrypted under tiered policies that require a suitable risk level.
 
-This thesis bridges these two approaches by integrating a machine learning risk model directly into CP-ABE access control for IoMT. A risk score is computed from login-context features using a LightGBM classifier trained on the publicly available RBA dataset of Wiefling et al., which contains over 33 million login attempts synthesised from the real login behaviour of 3.3 million users of a large online service~\cite{wiefling2023pump}, and compared against XGBoost, Isolation Forest, and the Freeman et al.\ statistical RBA baseline~\cite{freeman2016you}. The risk score is mapped to a three-level attribute (low, medium, high) that is embedded in the user's session-level decryption key. Sensitive synthetic patient records generated with Synthea are encrypted under sensitivity-tiered CP-ABE policies implemented through the Charm-Crypto framework, so that a high-risk session cannot decrypt sensitive data regardless of which role attributes it carries. Credential misuse is simulated by replaying genuine accounts from unfamiliar contexts, and the system is evaluated on attack block rate, false challenge rate, and session-key reissue cost and cryptographic overhead compared to static CP-ABE.
-
-To the best of the author's knowledge, the proposed system is the first to make the encryption layer risk-aware in an IoMT setting, providing cryptographic enforcement that goes beyond the login boundary and directly limits the damage of credential theft.
+The risk model was trained on a user-level sample of 1,714,382 logins from the synthesised RBA dataset of Wiefling et al.\ and compared with the statistical RBA model of Freeman et al. The selected XGBoost model reached a test PR-AUC of 0.699 [0.685, 0.713], against 0.219 [0.210, 0.227] for the baseline, and detected 32.1\% of attacks at a 1\% false-positive rate, against 3.9\%. It was not significantly better on the 28 confirmed account takeovers. With 49,861 encrypted Synthea records, the framework kept 78.75\% of attack-IP sessions away from sensitive records, at a false challenge rate of 4.98\%, while static CP-ABE blocked none. Simulated careful misuse from ordinary networks was mostly rated low risk, and a statistical novelty score blocked more of it. On a laptop, a complete login took 28.9~ms at the median, against 2.7~ms for a static decryption, and reissuing keys only when the risk level changes required about 72 key generations per 1,000 logins. The results show that risk-adaptive keys enforce the risk decision exactly at moderate cost, and that their protection depends on how well the risk score covers each type of misuse.
 
     \textbf{Keywords ---} \textit{Attribute-Based Encryption, Credential Misuse, Internet of Medical Things, Machine Learning, Risk-Based Authentication}
 
@@ -283,11 +290,7 @@ To the best of the author's knowledge, the proposed system is the first to make 
     \include{tex/2.Literature_review}
     \include{tex/3.ConceptualModel}
     \include{tex/4.Results}
-    %\include{tex/5.Conclusion}
-
-    % Appendices (placed before the references, so that the references come last)
-    \appendix
-    \include{tex/A.Appendix}
+    \include{tex/5.Conclusion}
 
     \phantomsection
     \addcontentsline{toc}{chapter}{References}

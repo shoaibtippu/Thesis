@@ -21,7 +21,7 @@ This section describes the data used in the experiments: the size of the sample 
 \subsection{Sample and Data Splits}
 \label{sec:setup-data}
 
-This subsection gives the size of the sample and of the three data splits. The full RBA dataset holds 31,269,264 logins from 4,304,857 users (Table~\ref{tab:audit_overview} in Appendix~\ref{app:results}). One catch-all user ID with more than 100,000 logins was removed, and the sample keeps all users with an account takeover plus a stratified 10\% of the other users (Section~\ref{sec:sampling}). Table~\ref{tab:sampling_summary} compares the sample with the full data.
+This subsection gives the size of the sample and of the three data splits. The full RBA dataset holds 31,269,264 logins from 4,304,857 users. One catch-all user ID with more than 100,000 logins was removed, and the sample keeps all users with an account takeover plus a stratified 10\% of the other users (Section~\ref{sec:sampling}). Table~\ref{tab:sampling_summary} compares the sample with the full data.
 
 \input{tables/sampling_summary}
 
@@ -38,7 +38,7 @@ Validation and test sets have similar positive rates (10.100\% and 10.250\%), sl
 
 This subsection reports what the cleaned sample showed before any model was trained. The findings shaped the feature set of Section~\ref{sec:features} and the expectations recorded before the RQ1 experiments.
 
-\paragraph{Location and network separate the classes.} Figure~\ref{fig:eda_top_countries} shows the share of each class's logins for the fifteen most frequent countries. Norway accounts for 67.33\% of genuine logins but 8.30\% of attack logins, and the United States for 18.22\% of genuine and 81.87\% of attack logins. Some autonomous systems carry almost only attack traffic (Figure~\ref{fig:eda_top_asn} in Appendix~\ref{app:results}); for example, 98.6\% of the logins from AS57423 are attacks. Countries and ASNs were reassigned during the synthesis of the dataset~\cite{wiefling2022rbadataset}, so these exact patterns cannot be expected in another service.
+\paragraph{Location and network separate the classes.} Figure~\ref{fig:eda_top_countries} shows the share of each class's logins for the fifteen most frequent countries. Norway accounts for 67.33\% of genuine logins but 8.30\% of attack logins, and the United States for 18.22\% of genuine and 81.87\% of attack logins. Some autonomous systems carry almost only attack traffic; for example, 98.6\% of the logins from AS57423 are attacks. Countries and ASNs were reassigned during the synthesis of the dataset~\cite{wiefling2022rbadataset}, so these exact patterns cannot be expected in another service.
 
 \begin{figure}[!htbp]
 \centering
@@ -67,9 +67,9 @@ This subsection reports what the cleaned sample showed before any model was trai
 \label{fig:eda_device_browser}
 \end{figure}
 
-\paragraph{Missing location is informative.} Region and city are missing for 81\% of attack logins but for 39\% of genuine logins (Figure~\ref{fig:eda_missingness} in Appendix~\ref{app:results}), so missingness flags were kept as features. The round-trip time is missing for 93--99\% of logins and was excluded.
+\paragraph{Missing location is informative.} Region and city are missing for 81\% of attack logins but for 39\% of genuine logins, so missingness flags were kept as features. The round-trip time is missing for 93--99\% of logins and was excluded.
 
-\paragraph{Histories are short and attack volume drifts.} The median user has two logins, and 39.58\% of users log in only once, so the model needs an explicit first-login flag. Genuine logins follow a daytime pattern, peaking between 07:00 and 19:00 UTC, and drop at weekends (12.0\% on Saturdays and 12.5\% on Sundays against about 15\% on weekdays). Attack logins are flat across weekdays and relatively more frequent between 01:00 and 06:00 UTC (Figure~\ref{fig:eda_hourly_pattern} in Appendix~\ref{app:results}). Figure~\ref{fig:eda_daily_volume} shows the daily volume of each class. Attack volume rises from about 370 to 450--500 logins per day from November 2020, so the validation and test periods after $T$ contain a slightly higher share of attacks than the training period.
+\paragraph{Histories are short and attack volume drifts.} The median user has two logins, and 39.58\% of users log in only once, so the model needs an explicit first-login flag. Genuine logins follow a daytime pattern, peaking between 07:00 and 19:00 UTC, and drop at weekends (12.0\% on Saturdays and 12.5\% on Sundays against about 15\% on weekdays). Attack logins are flat across weekdays and relatively more frequent between 01:00 and 06:00 UTC. Figure~\ref{fig:eda_daily_volume} shows the daily volume of each class. Attack volume rises from about 370 to 450--500 logins per day from November 2020, so the validation and test periods after $T$ contain a slightly higher share of attacks than the training period.
 
 \begin{figure}[!htbp]
 \centering
@@ -122,9 +122,9 @@ This section gives the configuration of the final model and defines the metrics,
 \subsection{Model Configuration}
 \label{sec:setup-models}
 
-This subsection lists the settings of the final model, the thresholds and the encrypted record store. Hyper-parameters were tuned with the Optuna TPE sampler on the validation set (Section~\ref{sec:tuning}). The final model is XGBoost with maximum depth 10, learning rate 0.01047, row subsampling 0.5624, column subsampling 0.6174, minimum child weight 2.73, L2 penalty 0.002575, L1 penalty 0.07082 and class weight $\sqrt{n_{\mathrm{neg}}/n_{\mathrm{pos}}}$. Early stopping kept 40 trees. The best settings of all candidates are listed in Table~\ref{tab:tuning_best_params} in Appendix~\ref{app:results}.
+This subsection lists the settings of the final model, the thresholds and the encrypted record store. Hyper-parameters were tuned with the Optuna TPE sampler on the validation set (Section~\ref{sec:tuning}). The final model is XGBoost with maximum depth 10, learning rate 0.01047, row subsampling 0.5624, column subsampling 0.6174, minimum child weight 2.73, L2 penalty 0.002575, L1 penalty 0.07082 and class weight $\sqrt{n_{\mathrm{neg}}/n_{\mathrm{pos}}}$. Early stopping kept 40 trees.
 
-The risk thresholds are the 95th and 99th percentiles of the final model's scores on genuine validation logins: $T_{\mathrm{LOW}} = 0.2685$ and $T_{\mathrm{HIGH}} = 0.3570$ (Section~\ref{sec:risk-levels}). The record store holds 49,861 encrypted records from 1,000 living Synthea patients: 18,258 routine, 30,943 sensitive and 660 restricted records (Table~\ref{tab:cpabe_storage_overhead} in Appendix~\ref{app:results}). The 39,248 test users were assigned roles and departments as described in Section~\ref{sec:eval-rq2} (Table~\ref{tab:rq2_clinicians} in Appendix~\ref{app:results}).
+The risk thresholds are the 95th and 99th percentiles of the final model's scores on genuine validation logins: $T_{\mathrm{LOW}} = 0.2685$ and $T_{\mathrm{HIGH}} = 0.3570$ (Section~\ref{sec:risk-levels}). The record store holds 49,861 encrypted records from 1,000 living Synthea patients: 18,258 routine, 30,943 sensitive and 660 restricted records. The 39,248 test users were assigned roles and departments as described in Section~\ref{sec:eval-rq2}.
 
 \subsection{RQ1 Metrics and Statistical Tests}
 \label{sec:eval-rq1}
@@ -271,7 +271,7 @@ This subsection reports the validation results of all candidates and both Freema
 
 \input{tables/model_selection_val}
 
-On the main label, Freeman-Laplace reaches PR-AUC 0.213 [0.205, 0.221] and ROC-AUC 0.726 [0.713, 0.738], against a positive rate of 0.101, but it recalls only 3.7\% of attacks at a 1\% FPR. Freeman-global is at chance level on these logins (ROC-AUC 0.501). On account takeovers the order is reversed: Freeman-global reaches ROC-AUC 0.789 [0.717, 0.856], while Freeman-Laplace ranks takeovers below genuine logins (ROC-AUC 0.284). This agrees with the exploratory finding that novelty for the user identifies takeovers but not attack-IP logins. The fourteen baseline variants from which the two were chosen are listed in Table~\ref{tab:baseline_smoothing_val} in Appendix~\ref{app:results}.
+On the main label, Freeman-Laplace reaches PR-AUC 0.213 [0.205, 0.221] and ROC-AUC 0.726 [0.713, 0.738], against a positive rate of 0.101, but it recalls only 3.7\% of attacks at a 1\% FPR. Freeman-global is at chance level on these logins (ROC-AUC 0.501). On account takeovers the order is reversed: Freeman-global reaches ROC-AUC 0.789 [0.717, 0.856], while Freeman-Laplace ranks takeovers below genuine logins (ROC-AUC 0.284). This agrees with the exploratory finding that novelty for the user identifies takeovers but not attack-IP logins. The two variants were chosen from fourteen combinations of smoothing type, smoothing strength and user term (Section~\ref{sec:freeman}).
 
 The tree ensembles are clearly better than both baselines and the other two candidates. XGBoost reaches PR-AUC 0.693 [0.678, 0.707], followed by LightGBM (0.654 [0.639, 0.668]) and random forest (0.628 [0.613, 0.641]). Logistic regression (0.284) is only slightly better than Freeman-Laplace, and Isolation Forest (0.096) is below the positive rate. Attack logins are therefore not anomalous in a general sense; supervised learning is needed to separate them from genuine logins. On the 29 validation takeovers the order differs, and the intervals are wide. LightGBM ranks takeovers best (ROC-AUC 0.906 [0.861, 0.942]), and XGBoost reaches 0.842 [0.806, 0.874]. Following the selection rule fixed before tuning (Section~\ref{sec:tuning}), XGBoost was chosen as the final model because it has the highest validation PR-AUC on the main label.
 
@@ -314,14 +314,14 @@ This subsection reports the test results for the main label (attack IP or accoun
 \label{fig:rq1_curves}
 \end{figure}
 
-XGBoost reaches ROC-AUC 0.941 [0.936, 0.945] and PR-AUC 0.699 [0.685, 0.713], against 0.729 [0.717, 0.739] and 0.219 [0.210, 0.227] for Freeman-Laplace. Its validation PR-AUC was 0.693, so the result carried over from validation to test with no sign of overfitting to the validation set. At the threshold set on validation for a 1\% FPR, the FPR on the test set is also 0.010. At that threshold XGBoost detects 0.321 [0.308, 0.332] of attacks with a precision of 0.778 [0.760, 0.797]: it flags 3,334 of 10,401 attack logins and 950 of 91,047 genuine logins (Figure~\ref{fig:rq1_confusion_matrix} in Appendix~\ref{app:results}). About four of every five alarms are real attacks. Freeman-Laplace detects 0.039 [0.034, 0.044] at the same FPR, with a precision of 0.306. At a 5\% FPR, XGBoost recalls 0.777 [0.752, 0.795] of attacks and Freeman-Laplace 0.168 [0.158, 0.178]. The order of the other models is the same as on validation.
+XGBoost reaches ROC-AUC 0.941 [0.936, 0.945] and PR-AUC 0.699 [0.685, 0.713], against 0.729 [0.717, 0.739] and 0.219 [0.210, 0.227] for Freeman-Laplace. Its validation PR-AUC was 0.693, so the result carried over from validation to test with no sign of overfitting to the validation set. At the threshold set on validation for a 1\% FPR, the FPR on the test set is also 0.010. At that threshold XGBoost detects 0.321 [0.308, 0.332] of attacks with a precision of 0.778 [0.760, 0.797]: it flags 3,334 of 10,401 attack logins and 950 of 91,047 genuine logins. About four of every five alarms are real attacks. Freeman-Laplace detects 0.039 [0.034, 0.044] at the same FPR, with a precision of 0.306. At a 5\% FPR, XGBoost recalls 0.777 [0.752, 0.795] of attacks and Freeman-Laplace 0.168 [0.158, 0.178]. The order of the other models is the same as on validation.
 
-The paired bootstrap puts the difference between XGBoost and Freeman-Laplace at +0.213 [0.203, 0.223] in ROC-AUC and +0.480 [0.465, 0.495] in PR-AUC. No resample came close to zero ($p < 0.001$), and the DeLong test agrees ($p < 10^{-300}$). XGBoost is also better than the runner-up LightGBM, although by a smaller margin: +0.041 [0.036, 0.047] in PR-AUC ($p < 0.001$). All comparisons are listed in Table~\ref{tab:rq1_significance} in Appendix~\ref{app:results}.
+The paired bootstrap puts the difference between XGBoost and Freeman-Laplace at +0.213 [0.203, 0.223] in ROC-AUC and +0.480 [0.465, 0.495] in PR-AUC. No resample came close to zero ($p < 0.001$), and the DeLong test agrees ($p < 10^{-300}$). XGBoost is also better than the runner-up LightGBM, although by a smaller margin: +0.041 [0.036, 0.047] in PR-AUC ($p < 0.001$).
 
 \subsubsection{Account Takeovers}
 \label{sec:rq1-ato}
 
-This subsection reports detection of the confirmed account takeovers, the case closest to credential misuse. The test users' full timeline contains 28 ATO logins among 310,115 genuine logins, a base rate of 0.000090. Table~\ref{tab:rq1_ato_only} gives the results, and the ROC curves are shown in Figure~\ref{fig:rq1_ato_roc_curves} in Appendix~\ref{app:results}.
+This subsection reports detection of the confirmed account takeovers, the case closest to credential misuse. The test users' full timeline contains 28 ATO logins among 310,115 genuine logins, a base rate of 0.000090. Table~\ref{tab:rq1_ato_only} gives the results.
 
 \input{tables/rq1_ato_only}
 
@@ -343,7 +343,7 @@ This subsection explains the final model's decisions with SHAP values~\cite{lund
 
 Summed by feature group, the mean absolute SHAP value is largest for global rarity (0.316), followed by velocity (0.123) and context (0.047). The user-history groups contribute little: novelty 0.026, familiarity 0.024 and history 0.008. The three strongest single features are the global frequency of the country (0.206), the number of logins from the same /24 prefix in the previous hour (0.118) and the global frequency of the ASN (0.104). The velocity effect is not monotone. Test logins whose prefix had 20--100 logins in the previous hour are 60.3\% attacks, but those with 100--500 logins only 8.8\%, because very busy prefixes are shared networks such as mobile carriers. The SHAP values show that the model has learnt this pattern: very high prefix counts lower the score.
 
-Figure~\ref{fig:rq1_shap_waterfall_attack} explains a single detected attack, chosen by a fixed rule as the login with the median score among detected attacks. Its score is 0.400, above the threshold of 0.357. A rare country adds 0.37 to the log-odds, 52 logins from the same prefix in the previous hour add 0.21, and a rare network adds further weight. A genuine login chosen by the same rule is explained in Figure~\ref{fig:rq1_shap_waterfall_genuine} in Appendix~\ref{app:results}.
+Figure~\ref{fig:rq1_shap_waterfall_attack} explains a single detected attack, chosen by a fixed rule as the login with the median score among detected attacks. Its score is 0.400, above the threshold of 0.357. A rare country adds 0.37 to the log-odds, 52 logins from the same prefix in the previous hour add 0.21, and a rare network adds further weight.
 
 \begin{figure}[!htbp]
 \centering
@@ -355,7 +355,7 @@ Figure~\ref{fig:rq1_shap_waterfall_attack} explains a single detected attack, ch
 \subsubsection{Calibration and Scoring Time}
 \label{sec:rq1-calibration}
 
-This subsection reports two properties that matter for deployment: whether the scores are probabilities and how long scoring takes. The scores of XGBoost lie in a narrow range, with a mean of 0.214 against a positive rate of 0.103 and a Brier score of 0.086 (Figure~\ref{fig:rq1_calibration} in Appendix~\ref{app:results}). This follows from the 40 trees at a small learning rate and the class weighting. The scores are therefore used as rankings, not as probabilities, which is why the risk levels in Section~\ref{sec:risk-levels} are set from score percentiles rather than fixed probability cut-offs. Scoring one login on a single thread takes 0.204~ms at the median (mean 0.214~ms, 95th percentile 0.271~ms; Table~\ref{tab:rq1_latency} in Appendix~\ref{app:results}), which is negligible next to a login request.
+This subsection reports two properties that matter for deployment: whether the scores are probabilities and how long scoring takes. The scores of XGBoost lie in a narrow range, with a mean of 0.214 against a positive rate of 0.103 and a Brier score of 0.086. This follows from the 40 trees at a small learning rate and the class weighting. The scores are therefore used as rankings, not as probabilities, which is why the risk levels in Section~\ref{sec:risk-levels} are set from score percentiles rather than fixed probability cut-offs. Scoring one login on a single thread takes 0.204~ms at the median (mean 0.214~ms, 95th percentile 0.271~ms), which is negligible next to a login request.
 
 \paragraph{Answer to RQ1.} On the main label, the machine learning model detects credential misuse significantly better than the statistical baseline of Freeman et al. At the same 1\% false-positive rate, XGBoost detects 32.1\% of attacks against 3.9\% for Freeman-Laplace, and its PR-AUC is 0.699 [0.685, 0.713] against 0.219 [0.210, 0.227], a difference of +0.480 [0.465, 0.495] ($p < 0.001$). The ablation and SHAP analyses show that most of this gain comes from global-rarity and velocity features, not from the user's own history. On the 28 confirmed account takeovers, XGBoost is not significantly better than the Freeman-global baseline (ROC-AUC 0.848 against 0.815, $p = 0.282$) and flags none of them at its operating threshold. Other models rank takeovers better, which suggests that detecting takeovers needs a dedicated model or a combined score.
 
@@ -384,7 +384,7 @@ Genuine test logins fall into the levels almost exactly as intended by the thres
 \subsubsection{Sensitivity to the Thresholds}
 \label{sec:rq2-thresholds}
 
-This subsection examines how the risk levels change when the threshold percentiles change. The thresholds were fixed before the test data were used; the sensitivity analysis is reported only to show the trade-off, not to choose new values. Figure~\ref{fig:threshold_tradeoff} shows the trade-off, and the numbers are listed in Table~\ref{tab:threshold_sensitivity} in Appendix~\ref{app:results}.
+This subsection examines how the risk levels change when the threshold percentiles change. The thresholds were fixed before the test data were used; the sensitivity analysis is reported only to show the trade-off, not to choose new values. Figure~\ref{fig:threshold_tradeoff} shows the trade-off.
 
 \begin{figure}[!htbp]
 \centering
@@ -409,13 +409,13 @@ This subsection compares the access decisions of the proposed system with static
 \label{fig:rq2_block_rate_by_tier}
 \end{figure}
 
-Static CP-ABE blocks nothing, because a valid key always decrypts. Of the attack-IP sessions that static CP-ABE would let open sensitive records, the risk-adaptive system blocks 78.75\% [76.92, 80.52]; of those that could open restricted records, it blocks 77.41\% [74.49, 79.72]. In return, 4.98\% [4.56, 5.45] of genuine sessions lose sensitive access and 4.00\% [3.53, 4.53] lose restricted access. Routine records stay open at RISKMEDIUM, so only 1.04\% [0.95, 1.14] of genuine sessions lose them, and 32.06\% of attack-IP sessions, the RISKHIGH ones, are kept out. Figure~\ref{fig:rq2_false_challenge} in Appendix~\ref{app:results} shows the false challenge rates per tier.
+Static CP-ABE blocks nothing, because a valid key always decrypts. Of the attack-IP sessions that static CP-ABE would let open sensitive records, the risk-adaptive system blocks 78.75\% [76.92, 80.52]; of those that could open restricted records, it blocks 77.41\% [74.49, 79.72]. In return, 4.98\% [4.56, 5.45] of genuine sessions lose sensitive access and 4.00\% [3.53, 4.53] lose restricted access. Routine records stay open at RISKMEDIUM, so only 1.04\% [0.95, 1.14] of genuine sessions lose them, and 32.06\% of attack-IP sessions, the RISKHIGH ones, are kept out.
 
 At a similar genuine challenge rate of about 5\%, RBA-only with the Freeman-Laplace score blocks 16.95\% [15.53, 18.40] of attack-IP sessions from sensitive records, and with the Freeman-global score 0.80\%. RBA-only with the machine learning score blocks exactly as many sessions from sensitive and restricted records as the proposed system, because both use the same threshold. The two differ on routine records. RBA-only stops every challenged login, which keeps 78.29\% of attack-IP sessions away from routine records but locks out 5.10\% of genuine sessions. The proposed system lets RISKMEDIUM sessions continue with routine records, which reduces the genuine cost there by a factor of about five (1.04\%) at the price of letting more attack-IP sessions read routine data. The gain in detection over the statistical baseline therefore comes from the machine learning score; embedding it in the key adds graded access and enforcement at the level of the data.
 
 For the 28 account takeovers the numbers are small. None loses routine access. Of the 12 takeovers whose credential could open sensitive records, 4 are blocked (33.33\% [9.09, 58.33]), and both that could open restricted records are blocked. The restricted result depends partly on the on-site rule: only 7.14\% of ATO logins come from the victim's usual network, against 66.38\% of genuine logins. RBA-only with Freeman-global blocks 17.86\% of takeover sessions at login.
 
-Real CP-ABE decryption was checked against the policy logic for a stratified sample of 2,128 test logins. All 6,384 decryption attempts agreed with the expected outcome (Table~\ref{tab:rq2_real_decryption_check} in Appendix~\ref{app:results}), and the policy test matrix in Table~\ref{tab:cpabe_policy_matrix} confirms that each combination of attributes opens exactly the intended tiers.
+Real CP-ABE decryption was checked against the policy logic for a stratified sample of 2,128 test logins. All 6,384 decryption attempts agreed with the expected outcome. A separate policy test with eight combinations of session-key attributes confirmed that each combination opens exactly the intended tiers; for example, a DOCTOR key with RISKLOW opens routine and sensitive records but not restricted ones without ONSITE, and any key with RISKHIGH opens none.
 
 \subsubsection{Simulated Credential Misuse}
 \label{sec:rq2-misuse}
@@ -438,7 +438,7 @@ The planned Freeman-global baseline does much better on this kind of misuse. At 
 \subsubsection{Storage Overhead}
 \label{sec:rq2-storage}
 
-This subsection reports how much space the encrypted records need. A record holds on average 682 bytes of JSON; stored as a serialised CP-ABE ciphertext, it occupies 3,172 bytes, so the 34.0~MB of plaintext records become 158.1~MB, 4.65 times as much (Table~\ref{tab:cpabe_storage_overhead} in Appendix~\ref{app:results}). The overhead per record is roughly constant, because it consists of the CP-ABE encryption of the AES key, whose size grows with the number of attributes in the policy, plus the text encoding. The relative overhead is therefore largest for small records: 8.37 times for the short restricted records and 4.06 times for the larger routine records.
+This subsection reports how much space the encrypted records need. A record holds on average 682 bytes of JSON; stored as a serialised CP-ABE ciphertext, it occupies 3,172 bytes, so the 34.0~MB of plaintext records become 158.1~MB, 4.65 times as much. The overhead per record is roughly constant, because it consists of the CP-ABE encryption of the AES key, whose size grows with the number of attributes in the policy, plus the text encoding. The relative overhead is therefore largest for small records: 8.37 times for the short restricted records and 4.06 times for the larger routine records.
 
 \paragraph{Answer to RQ2.} Embedding the machine learning risk level in CP-ABE session keys keeps 78.75\% [76.92, 80.52] of attack-IP sessions away from sensitive records and 77.41\% [74.49, 79.72] away from restricted records. The cost is a false challenge rate of 4.98\% for sensitive and 4.00\% for restricted records, and of 1.04\% for routine records. A login-time check with the Freeman-Laplace baseline blocks 16.95\% of attack-IP sessions from sensitive records at a similar cost. The protection, however, is only as good as the risk score. Simulated credential misuse from an ordinary network without bursts is mostly not recognised by the final model: it is blocked from sensitive records in 5.86--13.56\% of cases, close to the false challenge rate, and only the network-based on-site attribute keeps it from the restricted tier. Against this kind of misuse the planned Freeman-global baseline is the better risk score, blocking 18.00--50.25\% at the same false challenge rate.
 
@@ -451,7 +451,7 @@ This subsection answers RQ3, which asks how much computation the risk-adaptive s
 \subsubsection{Scaling with the Number of Attributes}
 \label{sec:rq3-scaling}
 
-This subsection shows how the CP-ABE operations scale with the number of attributes in the policy and key. Figure~\ref{fig:rq3_timing_vs_attributes} plots times and sizes for 5 to 30 attributes, and the values are listed in Tables~\ref{tab:rq3_crypto_timings} and~\ref{tab:rq3_sizes} in Appendix~\ref{app:results}.
+This subsection shows how the CP-ABE operations scale with the number of attributes in the policy and key. Figure~\ref{fig:rq3_timing_vs_attributes} plots times and sizes for 5 to 30 attributes.
 
 \begin{figure}[!htbp]
 \centering
@@ -483,7 +483,7 @@ Over 62,200 pairs of consecutive test logins, the risk level changed in 7.17\% [
 \subsubsection{End-to-End Latency}
 \label{sec:rq3-e2e}
 
-This subsection reports the latency of a complete login, from feature computation to decryption of a record. Table~\ref{tab:rq3_end_to_end} gives the time of each component over 200 logins, and Figure~\ref{fig:rq3_end_to_end_breakdown} in Appendix~\ref{app:results} shows the breakdown.
+This subsection reports the latency of a complete login, from feature computation to decryption of a record. Table~\ref{tab:rq3_end_to_end} gives the time of each component over 200 logins.
 
 \input{tables/rq3_end_to_end}
 
@@ -516,7 +516,7 @@ Table~\ref{tab:rq2_misuse_model_comparison} puts all five risk scores side by si
 
 The final model and the anomaly score are complementary. At a similar false challenge rate on the victims' real logins (5.49\% for sensitive records, against 5.24\%), Isolation Forest blocks 99.33\% [98.84, 99.75] of easy, 52.75\% [49.83, 55.24] of medium and 23.68\% [21.05, 26.15] of hard misuse from sensitive records, against 13.56\%, 8.57\% and 5.86\% for the final model. It also blocks 6 of the 12 real takeovers that could open sensitive records, against 4. It blocks only 3.24\% [2.45, 4.08] of attack-IP sessions, however, against 78.75\% for the final model. Part of its advantage in the simulation comes from how the attacks were defined: by novelty, which an anomaly detector is built to find. The real takeovers, which were not constructed for this thesis, point in the same direction.
 
-The hybrid blocks 93.76\% [92.43, 95.09], 31.03\% [28.20, 33.44] and 13.50\% [11.54, 15.53] of easy, medium and hard misuse from sensitive records, 56.86\% [54.65, 58.91] of attack-IP sessions and 6 of the 12 real takeovers, while challenging 4.99\% of the victims' real logins for sensitive records. It thus pays for its gain on unusual logins with about a quarter of the attack-IP protection of the final model, and on medium and hard misuse it is no better than the Freeman-global baseline. Because each model must be stricter for the two together to stay at 5\% of genuine logins, neither keeps its full strength. Results on all real test sessions are given in Table~\ref{tab:rq2x_hybrid_access} in Appendix~\ref{app:results}. A learnt combination of the two scores might do better, but it would need its own validation design and is left for future work.
+The hybrid blocks 93.76\% [92.43, 95.09], 31.03\% [28.20, 33.44] and 13.50\% [11.54, 15.53] of easy, medium and hard misuse from sensitive records, 56.86\% [54.65, 58.91] of attack-IP sessions and 6 of the 12 real takeovers, while challenging 4.99\% of the victims' real logins for sensitive records. It thus pays for its gain on unusual logins with about a quarter of the attack-IP protection of the final model, and on medium and hard misuse it is no better than the Freeman-global baseline. Because each model must be stricter for the two together to stay at 5\% of genuine logins, neither keeps its full strength. A learnt combination of the two scores might do better, but it would need its own validation design and is left for future work.
 
 %==========================================================================
 \section{Results Comparison with Baselines}
