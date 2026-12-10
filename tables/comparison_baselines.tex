@@ -11,13 +11,15 @@
 \midrule
 PR-AUC, main label & \textbf{0.699} & 0.219 & 0.110 \\
 ROC-AUC, main label & \textbf{0.941} & 0.729 & 0.506 \\
-Recall at 1\% FPR, main label & \textbf{0.308} & 0.038 & 0.001 \\
+\makecell[l]{Recall at 1\% FPR, main label\\(test-optimal threshold)} & \textbf{0.308} & 0.038 & 0.001 \\
 ROC-AUC, account takeovers & \textbf{0.848} & 0.251 & 0.815 \\
 Simulated misuse blocked, easy & 13.56 & 9.07 & \textbf{50.25} \\
 Simulated misuse blocked, medium & 8.57 & 0.83 & \textbf{31.36} \\
 Simulated misuse blocked, hard & 5.86 & 4.07 & \textbf{18.00} \\
 \bottomrule
 \end{tabular}
+
+{\footnotesize\raggedright Note: The 32.1\% quoted in the text is the recall at the threshold fixed on validation data for a 1\% false-positive rate (Table~\ref{tab:rq1_test_results}).\par}
 
 \vspace{1em}
 \resizebox{\textwidth}{!}{%

@@ -10,7 +10,7 @@ This chapter sets out the risk-adaptive CP-ABE framework and how it was built, f
 
 In the proposed framework, the right to decrypt a patient record depends on the user's attributes and on the assessed risk of the current login. A machine learning model scores each login from its context and the user's history, and the score is mapped to one of three risk levels (RISKLOW, RISKMEDIUM, RISKHIGH) that is written as an attribute into a short-lived CP-ABE session key. Records are encrypted under policies that require a suitable risk level, so a credential used from an unusual context yields a key that cannot decrypt sensitive data.
 
-Figure~\ref{fig:methodology} gives an overview of the methodology in three parts. In the risk assessment part (A), real login data are sampled, cleaned and split, each login is described by 37 features, and a machine learning risk model, selected against the Freeman et al.\ baseline, scores it; the score is then cut into a Low, Medium or High risk level. In the access control part (B), synthetic patient records are divided into three sensitivity tiers, each encrypted under a CP-ABE policy that requires a suitable risk level, and the risk level of the current login is written into the session key next to the clinician's role and department. The evaluation part (C) answers the three research questions: how well the risk model detects attacks (RQ1), how many misused credentials the scheme stops and how many legitimate users it challenges (RQ2), and what it costs (RQ3). The rest of the chapter details each step: the data (Sections~\ref{sec:data} and~\ref{sec:prep}), the features (Section~\ref{sec:features}), the risk models (Section~\ref{sec:risk-models}), the risk levels (Section~\ref{sec:risk-levels}) and the CP-ABE design (Section~\ref{sec:cpabe-design}).
+Figure~\ref{fig:methodology} gives an overview of the methodology in three parts. In the risk assessment part (A), real login data are sampled, cleaned and split, each login is described by 37 features, and a machine learning risk model, selected against the Freeman et al.\ baseline, scores it; the score is then cut into a Low, Medium or High risk level. In the access control part (B), synthetic patient records are divided into three sensitivity tiers, each encrypted under a CP-ABE policy that requires a suitable risk level, and the risk level of the current login is written into the session key next to the clinician's role and department. The evaluation part (C) answers the three research questions: how well the risk model detects attacks (RQ1), how many misused credentials the scheme stops and how many legitimate users it challenges (RQ2), and what it costs (RQ3). The rest of the chapter details the research design (Section~\ref{sec:research-design}) and then each step: the data (Sections~\ref{sec:data} and~\ref{sec:prep}), the features (Section~\ref{sec:features}), the risk models (Section~\ref{sec:risk-models}), the risk levels (Section~\ref{sec:risk-levels}) and the CP-ABE design (Section~\ref{sec:cpabe-design}).
 
 \begin{figure}[!htbp]
 \centering
@@ -36,6 +36,20 @@ Figure~\ref{fig:system-model} shows the five entities of the system. \textbf{Cli
 \paragraph{Threat model and assumptions.} The attacker holds a valid clinician credential (stolen, phished or reused from another breach), logs in from their own network and device, and tries to decrypt patient records (Section~\ref{sec:problemstatement}). Out of scope are a compromised key authority, an insider using their own account in their usual context, side-channel and network-layer attacks, and denial of service (Section~\ref{sec:scope}). The key authority is trusted to keep the master key secret and to issue keys only with the attributes it receives, and the risk engine to compute the level honestly. Session keys last one session. The record store and the network, which only handle ciphertexts, are untrusted.
 
 %=====================================================================
+\subsection{Research Design}
+\label{sec:research-design}
+
+The research design defines the type of study, its data and its unit of analysis. This thesis
+follows a quantitative, experimental design based on secondary data: a public login dataset and
+synthetic patient records, so no human participants were involved. The unit of analysis depends
+on the research question. For RQ1 it is a single login attempt; for RQ2 it is a session's
+attempt to decrypt a record of a given tier; and for RQ3 it is a single cryptographic operation
+or a complete login. Users were sampled at user level with stratification
+(Section~\ref{sec:sampling}), so that every sampled user keeps their complete login history,
+and every random step used the seed 42. Each research question is answered by comparing the
+proposed approach with fixed baselines on the same test data, with user-level bootstrap
+confidence intervals and paired significance tests (Section~\ref{sec:eval-rq1}).
+
 \section{Data Collection}
 \label{sec:data}
 

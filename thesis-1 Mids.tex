@@ -226,13 +226,18 @@
     \item[ATO] Account Takeover
     \item[AUC] Area Under the Curve
     \item[BiLSTM] Bidirectional Long Short-Term Memory
+    \item[BLE] Bluetooth Low Energy
     \item[CAABAC] Context-Aware Attribute-Based Access Control
     \item[CASE] Context-Aware Security (Scheme)
     \item[CBC] Cipher Block Chaining
+    \item[CERT] Computer Emergency Response Team
     \item[CI] Confidence Interval
     \item[CP-ABE] Ciphertext-Policy Attribute-Based Encryption
     \item[CPU] Central Processing Unit
     \item[CSV] Comma-Separated Values
+    
+    \item[DID] Decentralised Identifier
+    \item[ECG] Electrocardiogram
     \item[EHR] Electronic Health Record
     \item[FPR] False Positive Rate
     \item[FRR] False Rejection Rate
@@ -241,15 +246,17 @@
     \item[HIV] Human Immunodeficiency Virus
     \item[HMAC] Hash-based Message Authentication Code
     \item[ID] Identifier
+    \item[IF] Isolation Forest
     \item[IoMT] Internet of Medical Things
     \item[IoT] Internet of Things
     \item[IP] Internet Protocol
     \item[JSON] JavaScript Object Notation
     \item[KP-ABE] Key-Policy Attribute-Based Encryption
     \item[LIME] Local Interpretable Model-Agnostic Explanations
-    \item[MAC] Message Authentication Code
     \item[ML] Machine Learning
+    \item[MLS] Multi-Level Security
     \item[MLWE] Module Learning With Errors
+    \item[OS] Operating System
     \item[P95] 95th Percentile
     \item[PAFR-ABE] Privacy-preserving Authentication and Flexible Revocation ABE
     \item[PKCS] Public-Key Cryptography Standards
@@ -257,8 +264,10 @@
     \item[PR-AUC] Precision-Recall Area Under the Curve
     \item[RAM] Random-Access Memory
     \item[RBA] Risk-Based Authentication
+    \item[RO] Research Objective
     \item[ROC] Receiver Operating Characteristic
     \item[ROC-AUC] Area Under the ROC Curve
+    \item[RQ] Research Question
     \item[RTT] Round-Trip Time
     \item[SD] Standard Deviation
     \item[SHA] Secure Hash Algorithm
@@ -289,7 +298,7 @@
     \markboth{}{}
 In the Internet of Medical Things (IoMT), a stolen credential that carries valid attributes can decrypt every patient record its owner can read. Ciphertext-policy attribute-based encryption (CP-ABE) decides access from key attributes alone, and risk-based authentication (RBA) assesses the context of a login but does not affect what the encryption layer allows. This thesis links the two in a risk-adaptive CP-ABE framework. A machine learning model scores each login from its context and the user's login history, the score is mapped to a low, medium or high risk level, and the level is embedded as an attribute in a short-lived CP-ABE session key. Records are encrypted under tiered policies that require a suitable risk level.
 
-The risk model was trained on a user-level sample of 1,714,382 logins from the synthesised RBA dataset of Wiefling et al.\ and compared with the statistical RBA model of Freeman et al. The selected XGBoost model reached a test PR-AUC of 0.699 [0.685, 0.713], against 0.219 [0.210, 0.227] for the baseline, and detected 32.1\% of attacks at a 1\% false-positive rate, against 3.9\%. It was not significantly better on the 28 confirmed account takeovers. With 49,861 encrypted Synthea records, the framework kept 78.75\% of attack-IP sessions away from sensitive records, at a false challenge rate of 4.98\%, while static CP-ABE blocked none. Simulated careful misuse from ordinary networks was mostly rated low risk, and a statistical novelty score blocked more of it. On a laptop, a complete login took 28.9~ms at the median, against 2.7~ms for a static decryption, and reissuing keys only when the risk level changes required about 72 key generations per 1,000 logins. Risk-adaptive keys therefore enforce the risk decision exactly and at moderate cost, but they protect only against the kinds of misuse the risk score recognises.
+The risk model was trained on a user-level sample of 1,714,382 logins from the synthesised RBA dataset of Wiefling et al.\ and compared with the statistical RBA model of Freeman et al. The selected XGBoost model reached a test PR-AUC of 0.699 [0.685, 0.713], against 0.219 [0.210, 0.227] for the baseline, and detected 32.1\% of attacks at a 1\% false-positive rate (threshold set on validation data), against 3.9\%. It was not significantly better on the 28 confirmed account takeovers. With 49,861 encrypted Synthea records, the framework kept 78.75\% of attack-IP sessions away from sensitive records, at a false challenge rate of 4.98\%, while static CP-ABE blocked none. Simulated careful misuse from ordinary networks was mostly rated low risk, and a statistical novelty score blocked more of it. On a laptop, a complete login took 28.860~ms at the median, against 2.691~ms for a static decryption, and reissuing keys only when the risk level changes required about 72 key generations per 1,000 logins. Risk-adaptive keys therefore enforce the risk decision exactly and at moderate cost, but they protect only against the kinds of misuse the risk score recognises.
 
     \textbf{Keywords ---} \textit{Attribute-Based Encryption, Credential Misuse, Internet of Medical Things, Machine Learning, Risk-Based Authentication}
 

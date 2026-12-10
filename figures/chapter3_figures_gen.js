@@ -44,7 +44,7 @@ start();
 const lane=(t,c,y,h)=>add(`<b>${t}</b>`,`swimlane;startSize=36;rounded=1;arcSize=3;align=left;spacingLeft=14;fontSize=17;fontColor=${c[0]};fillColor=${c[1]};swimlaneFillColor=${c[1]};strokeColor=${c[0]};strokeWidth=1.5;`,0,y,960,h);
 const ov=(c,i,y,ic,t,sub)=>cardT(c,20+i*235,y,200,138,ic,t,sub,{tf:16,sf:13.5});
 lane("A  Risk assessment (machine learning)",P.blue,0,206);
-const a1=ov(P.blue,0,52,"generic_database","Login data","31 M real logins; sampled, cleaned, split by user and time");
+const a1=ov(P.blue,0,52,"generic_database","Login data","31 M synthesised logins; sampled, cleaned, split by user and time");
 const a2=ov(P.blue,1,52,"attributes","Features","37 features in 7 groups from each user’s history");
 const a3=ov(P.blue,2,52,"sagemaker_model","Risk model","5 ML models vs Freeman baseline; XGBoost selected");
 const a4=ov(P.blue,3,52,"alarm","Risk level","score → Low, Medium or High (P95 / P99 cut-offs)");

@@ -111,6 +111,8 @@ C_{\mathrm{reissue}} = 1{,}000 \cdot r \cdot \bar{t}_{\mathrm{KeyGen}};
 \end{equation}
 and the end-to-end latency of 200 random test logins, the sum of feature computation, inference, level assignment, KeyGen and Decrypt. Only decryption runs on the device, and fetching the user's history from storage is excluded. XGBoost was timed on one thread, since its multi-threaded pool occasionally added delays of 20 to 30\,ms to a single prediction.
 
+To judge whether the cost is practical, two reference points are used. First, the IoMT device should perform no more than one CP-ABE decryption per record, with key generation left to the key authority. Second, the added time per login should remain well below 100~ms, the limit below which a system response is perceived as instantaneous~\cite{nielsen1993usability}. Because all timings come from a laptop, these reference points indicate relative practicality rather than performance on a specific medical device.
+
 %==========================================================================
 \section{Results and Discussion}
 \label{sec:results}
@@ -160,7 +162,7 @@ Summed by feature group, the mean absolute SHAP value is largest for global rari
 
 The scores lie in a narrow range (mean 0.214 against a positive rate of 0.103, Brier score 0.086), so they are treated as rankings and the risk levels are set from score percentiles. Scoring one login on a single thread takes 0.204~ms at the median (95th percentile 0.271~ms).
 
-\paragraph{Answer to RQ1.} On the main label, the machine learning model detects credential misuse significantly better than the Freeman et al.\ baseline. At a 1\% false-positive rate, XGBoost detects 32.1\% of attacks against 3.9\% for Freeman-Laplace, and its PR-AUC is 0.699 [0.685, 0.713] against 0.219 [0.210, 0.227], a difference of +0.480 [0.465, 0.495] ($p < 0.001$). Most of the gain comes from global-rarity and velocity features rather than the user's own history. On the 28 confirmed account takeovers, XGBoost is not significantly better than Freeman-global (ROC-AUC 0.848 against 0.815, $p = 0.282$) and flags none of them at its operating threshold.
+\paragraph{Answer to RQ1.} On the main label, the machine learning model detects credential misuse significantly better than the Freeman et al.\ baseline. At the threshold fixed on validation data for a 1\% false-positive rate, XGBoost detects 32.1\% of attacks against 3.9\% for Freeman-Laplace, and its PR-AUC is 0.699 [0.685, 0.713] against 0.219 [0.210, 0.227], a difference of +0.480 [0.465, 0.495] ($p < 0.001$). Most of the gain comes from global-rarity and velocity features rather than the user's own history. On the 28 confirmed account takeovers, XGBoost is not significantly better than Freeman-global (ROC-AUC 0.848 against 0.815, $p = 0.282$) and flags none of them at its operating threshold.
 
 %==========================================================================
 \subsection{RQ2: Risk-Adaptive Access Control}
@@ -236,7 +238,7 @@ Two further costs arise per login: reissuing session keys and the latency of the
 
 Processing a login took 28.860~ms at the median (mean 29.457~ms [28.656, 30.650], P95 35.387~ms), against 2.691~ms for a static CP-ABE decryption. The largest part is the session-key generation (median 15.029~ms), followed by decryption (6.832~ms), feature computation (5.884~ms), inference (0.877~ms) and risk-level assignment (0.027~ms). Two earlier full runs gave means of 35.1 and 43.6~ms, so absolute numbers are indicative for this laptop. Since only decryption runs on the IoMT device, the device-side cost is 6.832~ms (P95 7.792~ms) against 2.691~ms with static CP-ABE.
 
-\paragraph{Answer to RQ3.} On the benchmark laptop, a login with risk-adaptive CP-ABE takes 28.860~ms at the median (P95 35.387~ms), against 2.691~ms for a static decryption. Most of this is session-key generation on the key authority (median 15.029~ms); on the device the cost is one decryption, 6.832~ms instead of 2.691~ms. The risk attribute makes KeyGen and Encrypt about 3~ms (24--56\%) slower, and reissuing keys only on a change of risk level needs about 72 key generations per 1,000 logins (0.82~s), against 1,000 (11.4~s) for a new key at every login. An IoMT device with a constrained processor would decrypt more slowly than the laptop.
+\paragraph{Answer to RQ3.} On the benchmark laptop, a login with risk-adaptive CP-ABE takes 28.860~ms at the median (P95 35.387~ms), against 2.691~ms for a static decryption. Most of this is session-key generation on the key authority (median 15.029~ms); on the device the cost is one decryption, 6.832~ms instead of 2.691~ms. The risk attribute makes KeyGen and Encrypt about 3~ms (24--56\%) slower, and reissuing keys only on a change of risk level needs about 72 key generations per 1,000 logins (0.82~s), against 1,000 (11.4~s) for a new key at every login. An IoMT device with a constrained processor would decrypt more slowly than the laptop. Against the two reference points of Section~\ref{sec:eval-rq3}, the device performs only one decryption per record (6.832~ms at the median), and the added time per login, about 26~ms at the median (28.860~ms against 2.691~ms), stays well below 100~ms on the benchmark laptop.
 
 %==========================================================================
 \subsection{Exploratory Analysis (Post Hoc)}

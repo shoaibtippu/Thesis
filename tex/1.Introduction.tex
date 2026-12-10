@@ -8,7 +8,67 @@ Stolen credentials are among the leading ways attackers enter organisations. In 
 
 \section{Background}
 \label{sec:background}
-The thesis draws on attribute-based encryption, authentication in the IoMT, and machine learning for security decisions, each introduced below.
+The thesis draws on four topics: access to data in the IoMT, attribute-based encryption, authentication, and machine learning for security decisions, each introduced below.
+
+\subsection{Access to Data in the IoMT}
+\label{sec:iomt-access}
+
+Access in the IoMT involves two different kinds of login: devices that connect to the system,
+and people who log in to read the data. A typical IoMT system has three layers. At the device
+layer, sensors such as a wearable ECG patch, a heart rate monitor or a glucose meter record
+physiological signals. These devices have no keyboard or screen and no user login. Instead,
+each device is paired with a gateway, usually the patient's smartphone or a bedside hub, over
+Bluetooth Low Energy or Wi-Fi, and authenticates with keys or certificates installed during
+manufacture or pairing. At the gateway layer, readings are collected and forwarded over an
+encrypted connection. At the server layer, a hospital server or cloud platform stores the
+readings in the patient's record, together with diagnoses, prescriptions and clinical notes.
+
+Clinicians do not read data from the sensors directly. A cardiologist reviewing an ECG trace,
+for example, logs in to a hospital workstation, a web portal or a mobile application with a
+username and password, sometimes followed by a second factor or single sign-on. The server
+verifies the credential, creates a session and grants access according to the user's role and
+department. From that point, the session can open every record that the role allows, whatever
+the location or device from which the login was made, as shown in
+Figure~\ref{fig:iomt-access}.
+
+\begin{figure}[htbp]
+\centering
+\footnotesize
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, fill=gray!12, align=center, text width=3.4cm,
+              minimum height=1.25cm, inner sep=4pt},
+  atk/.style={box, fill=white, dashed},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center}]
+  % top row
+  \node[box] (sens) at (0,0)    {\textbf{Sensors}\\ECG patch, heart rate monitor};
+  \node[box] (gate) at (5.7,0)  {\textbf{Gateway}\\smartphone or bedside hub};
+  \node[box] (serv) at (11.4,0) {\textbf{Hospital server / cloud}\\patient records};
+  \draw[arr] (sens) -- node[lbl, above] {BLE / Wi-Fi,\\device keys} (gate);
+  \draw[arr] (gate) -- node[lbl, above] {encrypted\\link} (serv);
+  % bottom row
+  \node[box] (app) at (11.4,-4.0) {\textbf{Clinician application}\\workstation,\\portal, mobile app};
+  \coordinate (m) at (11.4,-2.05);
+  \draw[arr] (app.north) -- (serv.south);
+  \node[lbl, right=3pt of m, anchor=west] (loginlbl) {username +\\password\\$\rightarrow$ session};
+  \node[atk] (att) at (3.4,-2.05) {\textbf{Attacker with}\\\textbf{stolen credential}};
+  \draw[arr, dashed] (att.east) -- node[lbl, above, pos=0.42] {same session,\\same access} (m);
+  \coordinate (fb) at ([yshift=-14pt]app.south);
+  \begin{scope}[on background layer]
+    \node[draw=gray!60, fill=gray!6, rounded corners=6pt, inner sep=6pt,
+          fit=(app) (m) (loginlbl) (fb)] (focus) {};
+  \end{scope}
+  \node[font=\scriptsize\itshape, anchor=south] at ([yshift=3pt]focus.south) {Focus of this thesis};
+\end{tikzpicture}
+\caption{Access to data in a typical IoMT system. Sensors authenticate to a gateway with device
+keys, while clinicians reach patient records through an application login, which is the step
+addressed in this thesis.}
+\label{fig:iomt-access}
+\end{figure}
+
+This human login is the focus of this thesis. Device authentication protects the link between
+a sensor and its gateway, but it does not stop an attacker who holds a valid clinician
+credential from logging in to the application and reading patient data.
 
 \subsection{Attribute-Based Encryption in IoMT}
 \label{sec:abe}
@@ -29,7 +89,7 @@ Risk-based authentication (RBA) adds a contextual check. For each login it compa
 
 Machine learning (ML) systems learn patterns from data and apply them to new cases. In security, supervised models learn from labelled examples of attacks and normal behaviour, while unsupervised models flag cases that depart from normal behaviour without needing attack labels. Gradient-boosted decision trees, such as LightGBM~\cite{ke2017lightgbm} and XGBoost~\cite{chen2016xgboost}, combine many small trees and perform strongly on tabular data such as login records. Isolation Forest~\cite{liu2008isolation}, an unsupervised method, isolates unusual records with few random splits. It is one of the candidate risk models in this thesis; its use as the risk score for access control was decided after the main results were seen and is reported separately as an exploratory analysis (Section~\ref{sec:exploratory}). Security decisions in healthcare must be justified, so explanation methods such as Shapley Additive Explanations (SHAP)~\cite{lundberg2017shap} and Local Interpretable Model-Agnostic Explanations (LIME) show which features drove each prediction.
 
-In IoMT security, Zabeehullah et al.\ combine a generative adversarial network (GAN) with a bidirectional long short-term memory network (BiLSTM) for interpretable threat detection~\cite{ullah2025interpretable}, and Anjum et al.\ use a Random Forest classifier to update blockchain access policies from observed behaviour~\cite{anjum2025blockchain}. Park et al.\ score each IoMT access event with an Isolation Forest and its deviation from the user's usual behaviour, and then permit the event, require step-up authentication or restrict it~\cite{park2026identity}. All three act at the detection or policy layer and leave the encryption layer unchanged. To the best of the author's knowledge, no existing IoMT mechanism feeds an ML risk score into CP-ABE access control.
+In IoMT security, Zabeehullah et al.\ combine a generative adversarial network (GAN) with a bidirectional long short-term memory network (BiLSTM) for interpretable threat detection~\cite{ullah2025interpretable}, and Anjum et al.\ use a Random Forest classifier to update blockchain access policies from observed behaviour~\cite{anjum2025blockchain}. Park et al.\ score each IoMT access event with an Isolation Forest and its deviation from the user's usual behaviour, and then permit the event, require step-up authentication or restrict it~\cite{park2026identity}. All three act at the detection or policy layer and leave the encryption layer unchanged. To the best of the author's knowledge, no existing IoMT mechanism feeds a machine learning-scored login risk into CP-ABE access control.
 Figure~\ref{fig:system-overview} outlines the approach proposed in this thesis.
 
 \begin{figure}[!htbp]
@@ -128,4 +188,4 @@ The remaining chapters are organised as follows. Chapter 2 reviews the literatur
 \section{Chapter Summary}
 \label{sec:section_Sum}
 
-This chapter introduced credential misuse in the IoMT and its background in CP-ABE, RBA and machine learning. It set out three limitations of existing work: risk decisions stop at the authentication or policy layer, learned risk models lack a comparison with the established RBA baseline, and the cost of risk-dependent decryption is unknown. From these it derived three research questions and five objectives, and it stated the contributions, the scope and six limitations, and the three-phase methodology. The next chapter reviews the literature in detail.
+This chapter introduced credential misuse in the IoMT, how clinicians access IoMT data, and the background in CP-ABE, RBA and machine learning. It set out three limitations of existing work: risk decisions stop at the authentication or policy layer, learned risk models lack a comparison with the established RBA baseline, and the cost of risk-dependent decryption is unknown. From these it derived three research questions and five objectives, and it stated the contributions, the scope and six limitations, and the three-phase methodology. The next chapter reviews the literature in detail.
