@@ -33,33 +33,8 @@ Figure~\ref{fig:iomt-access}.
 
 \begin{figure}[htbp]
 \centering
-\footnotesize
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners=3pt, fill=gray!12, align=center, text width=3.4cm,
-              minimum height=1.25cm, inner sep=4pt},
-  atk/.style={box, fill=white, dashed},
-  arr/.style={-{Stealth[length=2.2mm]}, thick},
-  lbl/.style={font=\scriptsize, align=center}]
-  % top row
-  \node[box] (sens) at (0,0)    {\textbf{Sensors}\\ECG patch, heart rate monitor};
-  \node[box] (gate) at (5.7,0)  {\textbf{Gateway}\\smartphone or bedside hub};
-  \node[box] (serv) at (11.4,0) {\textbf{Hospital server / cloud}\\patient records};
-  \draw[arr] (sens) -- node[lbl, above] {BLE / Wi-Fi,\\device keys} (gate);
-  \draw[arr] (gate) -- node[lbl, above] {encrypted\\link} (serv);
-  % bottom row
-  \node[box] (app) at (11.4,-4.0) {\textbf{Clinician application}\\workstation,\\portal, mobile app};
-  \coordinate (m) at (11.4,-2.05);
-  \draw[arr] (app.north) -- (serv.south);
-  \node[lbl, right=3pt of m, anchor=west] (loginlbl) {username +\\password\\$\rightarrow$ session};
-  \node[atk] (att) at (3.4,-2.05) {\textbf{Attacker with}\\\textbf{stolen credential}};
-  \draw[arr, dashed] (att.east) -- node[lbl, above, pos=0.42] {same session,\\same access} (m);
-  \coordinate (fb) at ([yshift=-14pt]app.south);
-  \begin{scope}[on background layer]
-    \node[draw=gray!60, fill=gray!6, rounded corners=6pt, inner sep=6pt,
-          fit=(app) (m) (loginlbl) (fb)] (focus) {};
-  \end{scope}
-  \node[font=\scriptsize\itshape, anchor=south] at ([yshift=3pt]focus.south) {Focus of this thesis};
-\end{tikzpicture}
+% Source: figures/fig_iomt_access.drawio (edit in draw.io, export as PDF with "Crop")
+\includegraphics[width=\textwidth]{figures/fig_iomt_access.pdf}
 \caption[Access to data in a typical IoMT system]{Access to data in a typical IoMT system. Sensors authenticate to a gateway with device
 keys, while clinicians reach patient records through an application login, which is the step
 addressed in this thesis.}
@@ -87,7 +62,7 @@ Risk-based authentication (RBA) adds a contextual check. For each login it compa
 \subsection{Machine Learning for IoMT Security}
 \label{sec:ml}
 
-Machine learning (ML) systems learn patterns from data and apply them to new cases. In security, supervised models learn from labelled examples of attacks and normal behaviour, while unsupervised models flag cases that depart from normal behaviour without needing attack labels. Gradient-boosted decision trees, such as LightGBM~\cite{ke2017lightgbm} and XGBoost~\cite{chen2016xgboost}, combine many small trees and perform strongly on tabular data such as login records. Isolation Forest~\cite{liu2008isolation}, an unsupervised method, isolates unusual records with few random splits. It is one of the candidate risk models in this thesis; its use as the risk score for access control was decided after the main results were seen and is reported separately as an exploratory analysis (Section~\ref{sec:exploratory}). Security decisions in healthcare must be justified, so explanation methods such as Shapley Additive Explanations (SHAP)~\cite{lundberg2017shap} and Local Interpretable Model-Agnostic Explanations (LIME) show which features drove each prediction.
+Machine learning (ML) systems learn patterns from data and apply them to new cases. In security, supervised models learn from labelled examples of attacks and normal behaviour, while unsupervised models flag cases that depart from normal behaviour without needing attack labels. Gradient-boosted decision trees, such as LightGBM~\cite{ke2017lightgbm} and XGBoost~\cite{chen2016xgboost}, combine many small trees and perform strongly on tabular data such as login records. Isolation Forest~\cite{liu2008isolation}, an unsupervised method, isolates unusual records with few random splits. It is one of the candidate risk models in this thesis. Security decisions in healthcare must be justified, so explanation methods such as Shapley Additive Explanations (SHAP)~\cite{lundberg2017shap} and Local Interpretable Model-Agnostic Explanations (LIME) show which features drove each prediction.
 
 In IoMT security, Zabeehullah et al.\ combine a generative adversarial network (GAN) with a bidirectional long short-term memory network (BiLSTM) for interpretable threat detection~\cite{ullah2025interpretable}, and Anjum et al.\ use a Random Forest classifier to update blockchain access policies from observed behaviour~\cite{anjum2025blockchain}. Park et al.\ score each IoMT access event with an Isolation Forest and its deviation from the user's usual behaviour, and then permit the event, require step-up authentication or restrict it~\cite{park2026identity}. All three act at the detection or policy layer and leave the encryption layer unchanged. To the best of the author's knowledge, no existing IoMT mechanism feeds a machine learning-scored login risk into CP-ABE access control.
 Figure~\ref{fig:system-overview} outlines the approach proposed in this thesis.
@@ -178,12 +153,12 @@ were measured on a laptop, and would be higher on resource-constrained IoMT hard
 \section{Research Methodology}
 \label{sec:researchmethodology}
 
-The research has three sequential phases, each producing an artefact that can be tested on its own. The first builds and evaluates a machine learning risk model on a large-scale synthesised login dataset of 31,269,264 login attempts from 4,304,857 users~\cite{wiefling2022rbadataset}. The second integrates the trained model into a CP-ABE access control scheme, embedding the assessed risk level as an attribute in short-lived session keys built with the Charm-Crypto framework~\cite{akinyele2013charm}. The third evaluates the integrated system on the attack logins of the test set and under simulated credential misuse of increasing difficulty. It compares the attack block rate and the false challenge rate for legitimate users with static CP-ABE and login-only RBA, and measures session-key reissue time and cryptographic overhead relative to static CP-ABE. The first phase addresses RO1 and answers RQ1. The second phase (RO2) and the misuse evaluation of the third (RO3 and RO4) together answer RQ2, and the cryptographic benchmarks of the third (RO5) answer RQ3. Chapter~\ref{cha:framework} describes the framework, and Chapter~\ref{cha:results} the experimental setup and evaluation methodology.
+The research has three sequential phases, each producing an artefact that can be tested on its own. The first builds and evaluates a machine learning risk model on a large-scale synthesised login dataset of 31,269,264 login attempts from 4,304,857 users~\cite{wiefling2022rbadataset}. The second integrates the trained model into a CP-ABE access control scheme, embedding the assessed risk level as an attribute in short-lived session keys built with the Charm-Crypto framework~\cite{akinyele2013charm}. The third evaluates the integrated system on the attack logins of the test set and under simulated credential misuse of increasing difficulty. It compares the attack block rate and the false challenge rate for legitimate users with static CP-ABE and login-only RBA, and measures session-key reissue time and cryptographic overhead relative to static CP-ABE. The first phase addresses RO1 and answers RQ1. The second phase (RO2) and the misuse evaluation of the third (RO3 and RO4) together answer RQ2, and the cryptographic benchmarks of the third (RO5) answer RQ3. Chapter~\ref{cha:framework} describes the proposed methodology in detail.
 
 \section{Thesis Organisation}
 \label{sec:section_ThesisOrg}
 
-The remaining chapters are organised as follows. Chapter 2 reviews the literature on cryptographic access control, authentication and machine learning for IoMT security, and identifies the research gaps. Chapter 3, Conceptual Framework/Model, presents the proposed model, the data collection and preprocessing, and each component of the framework: the login features, the risk scoring models, the risk levels and the risk-adaptive CP-ABE scheme. Chapter 4, Experimental Setup and Discussion, describes the dataset, hardware, software and evaluation methodology, discusses the results for each research question, and compares the proposed system with the baselines and related studies. Chapter 5, Conclusion and Future Work, answers the research questions, reviews the research objectives and treats the limitations as directions for future research.
+The remaining chapters are organised as follows. Chapter 2 reviews the literature on cryptographic access control, authentication and machine learning for IoMT security, and identifies the research gaps. Chapter 3, Proposed Methodology, presents the proposed model, the research design, the data collection and preprocessing, and each component of the framework: the login features, the risk scoring models, the risk levels and the risk-adaptive CP-ABE scheme. Chapter 4, Conclusion, summarises the proposed approach, relates it to the research questions and objectives, and outlines the next stage of the research.
 
 \section{Chapter Summary}
 \label{sec:section_Sum}

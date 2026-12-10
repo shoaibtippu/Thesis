@@ -1,8 +1,8 @@
 %!TEX root = ../thesis-1 Mids.tex
-\chapter{Conceptual Framework/Model} % (fold)
+\chapter{Proposed Methodology} % (fold)
 \label{cha:framework}
 
-This chapter sets out the risk-adaptive CP-ABE framework and how it was built, from the threat model and data through features, risk models and risk levels to the CP-ABE scheme. Chapter~\ref{cha:results} reports the evaluation.
+This chapter sets out the risk-adaptive CP-ABE framework and how it was built, from the threat model and data through features, risk models and risk levels to the CP-ABE scheme.
 
 %=====================================================================
 \section{Proposed Model}
@@ -48,7 +48,7 @@ or a complete login. Users were sampled at user level with stratification
 (Section~\ref{sec:sampling}), so that every sampled user keeps their complete login history,
 and every random step used the seed 42. Each research question is answered by comparing the
 proposed approach with fixed baselines on the same test data, with user-level bootstrap
-confidence intervals and paired significance tests (Section~\ref{sec:eval-rq1}).
+confidence intervals and paired significance tests.
 
 \section{Data Collection}
 \label{sec:data}
@@ -102,7 +102,7 @@ Per-user history features cannot be computed for the full dataset on a laptop, s
 
 One user ID accounts for 14,025,899 logins (44.9\% of all rows), more than half of all attack-IP logins and no ATO login. It is most likely a catch-all identifier for attempts on non-existent usernames; removing it raises the login success rate from 40.11\% to 72.73\%. Users with more than 100,000 logins were excluded, which removed only this ID; the next-largest user has 70,028 logins.
 
-All 138 users with at least one ATO login were kept, as account takeovers are rare. A further 10\% of the remaining users was drawn at random (seed 42), stratified by whether the user has any attack-IP login. The resulting sample of 430,609 users and 1,714,382 logins has almost the same positive share and login success rate as its source population (Chapter~\ref{cha:results}).
+All 138 users with at least one ATO login were kept, as account takeovers are rare. A further 10\% of the remaining users was drawn at random (seed 42), stratified by whether the user has any attack-IP login. The resulting sample of 430,609 users and 1,714,382 logins has almost the same positive share and login success rate as its source population.
 
 \subsection{Cleaning and Leakage Control}
 \label{sec:preprocessing}
@@ -147,7 +147,7 @@ The familiarity features give the count and share of the user's earlier logins w
 \label{eq:velocity}
 \end{equation}
 
-The velocity group was added once exploratory analysis showed that attack-IP logins are rarely unusual for the user but arrive in bursts (Chapter~\ref{cha:results}). Network velocity is counted over the full stream of 31.27 million attempts, since a deployed login service sees every attempt. Global rarity features are fitted on the training set only, and an unseen value receives the share 0.
+The velocity group was added once exploratory analysis showed that attack-IP logins are rarely unusual for the user but arrive in bursts. Network velocity is counted over the full stream of 31.27 million attempts, since a deployed login service sees every attempt. Global rarity features are fitted on the training set only, and an unseen value receives the share 0.
 
 Each user's logins are processed once, in time order, and a login's features are computed before it joins the user's history. A suite of 23 automated tests checks that every login's features are unchanged when all later logins are deleted; with two leaks injected on purpose, nine tests failed.
 
@@ -206,7 +206,7 @@ The Synthetic Minority Over-sampling Technique (SMOTE) was not used: a synthetic
 
 Hyper-parameters were tuned with Optuna~\cite{akiba2019optuna} and its tree-structured Parzen estimator (TPE) sampler~\cite{bergstra2011tpe}, seed 42, with 50 trials per model (20 for the slower random forest). Each trial was trained on the training set with validation PR-AUC as the objective. XGBoost and LightGBM stopped early once validation PR-AUC had not improved for 50 rounds, with at most 2,000 trees. The search spaces cover tree depth, learning rate, subsampling and the L1 and L2 penalties.
 
-The selection rule was fixed before tuning: the candidate with the highest validation PR-AUC is chosen, unless the runner-up is within 0.005, in which case the higher recall at 1\% false-positive rate decides, and then the faster inference. The account-takeover diagnostic on the validation users' full timeline was reported but not used for the choice, as it rests on only 29 positives. XGBoost was selected (Chapter~\ref{cha:results}). In an ablation study, LightGBM was also retrained with the feature groups added one at a time to measure each group's contribution.
+The selection rule was fixed before tuning: the candidate with the highest validation PR-AUC is chosen, unless the runner-up is within 0.005, in which case the higher recall at 1\% false-positive rate decides, and then the faster inference. The account-takeover diagnostic on the validation users' full timeline was reported but not used for the choice, as it rests on only 29 positives. XGBoost was selected. In an ablation study, LightGBM was also retrained with the feature groups added one at a time to measure each group's contribution.
 
 %=====================================================================
 \section{Risk Level Assignment}
@@ -240,7 +240,7 @@ A login with score $s$ receives the level
 \label{eq:level}
 \end{equation}
 
-Setting the thresholds on genuine logins fixes the cost to legitimate users. By construction, 95\% of genuine validation logins keep RISKLOW and 1\% are rated RISKHIGH, whatever the mix of attacks. The $T_{\mathrm{HIGH}}$ quantile equals the 1\% false-positive operating threshold of the RQ1 evaluation (Section~\ref{sec:eval-rq1}).
+Setting the thresholds on genuine logins fixes the cost to legitimate users. By construction, 95\% of genuine validation logins keep RISKLOW and 1\% are rated RISKHIGH, whatever the mix of attacks. The $T_{\mathrm{HIGH}}$ quantile equals the 1\% false-positive operating threshold of the RQ1 evaluation.
 
 The percentiles were fixed before any result was seen. A descriptive sensitivity analysis recomputes the levels with $T_{\mathrm{LOW}}$ at the 90th, 95th and 97.5th and $T_{\mathrm{HIGH}}$ at the 99th and 99.5th percentiles.
 
@@ -342,5 +342,5 @@ Unlike the single long-lived key of static CP-ABE, session keys are short-lived,
 \section{Chapter Summary}
 \label{sec:ch3-summary}
 
-The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and a rule fixed in advance selected XGBoost. Thresholds set on genuine validation logins map its scores to three risk levels. These levels enter short-lived CP-ABE session keys and, with role, department and on-site status, decide which tier of Synthea records a session can decrypt. Chapter~\ref{cha:results} describes the experimental setup and reports the results.
+The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and a rule fixed in advance selected XGBoost. Thresholds set on genuine validation logins map its scores to three risk levels. These levels enter short-lived CP-ABE session keys and, with role, department and on-site status, decide which tier of Synthea records a session can decrypt. Chapter~\ref{cha:_Conclusion} concludes the thesis and outlines the next stage of the research.
 
