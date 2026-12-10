@@ -34,30 +34,8 @@ Figure~\ref{fig:system-overview} outlines the approach proposed in this thesis.
 
 \begin{figure}[!htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  node distance=6mm and 8mm,
-  box/.style={draw, rounded corners=2pt, align=center, font=\small,
-              minimum height=13mm, text width=26mm},
-  outbox/.style={draw, rounded corners=2pt, align=center, font=\small,
-              minimum height=12mm, text width=33mm},
-  arr/.style={-{Stealth[length=2.2mm]}, thick},
-  lab/.style={fill=white, font=\footnotesize, inner sep=1pt}]
-\node[box] (login) {Login attempt\\[1pt]\footnotesize IP, network,\\ \footnotesize device, time};
-\node[box, right=of login] (model) {ML risk model\\[1pt]\footnotesize (XGBoost)};
-\node[box, right=of model] (level) {Risk level\\[1pt]\footnotesize low, medium\\ \footnotesize or high};
-\node[box, right=of level] (key) {CP-ABE session key\\[1pt]\footnotesize role, department,\\ \footnotesize risk level};
-\draw[arr] (login) -- (model);
-\draw[arr] (model) -- (level);
-\draw[arr] (level) -- (key);
-\node[outbox, below=16mm of level] (med) {Routine records only\\[1pt]\footnotesize (vital signs)};
-\node[outbox, left=5mm of med] (low) {Routine and sensitive\\ records decrypted};
-\node[outbox, right=5mm of med] (high) {Access denied:\\ re-authentication};
-\draw[arr] (key.south) -- node[lab, pos=0.55] {Low} (low.north);
-\draw[arr] (key.south) -- node[lab, pos=0.55] {Medium} (med.north);
-\draw[arr] (key.south) -- node[lab, pos=0.55] {High} (high.north);
-\end{tikzpicture}%
-}
+% Source: figures/system_overview.drawio (edit in draw.io, export as PDF with "Crop")
+\includegraphics[width=\textwidth]{figures/system_overview.pdf}
 \caption{Proposed system overview. The machine learning risk model scores each login from its
 context, and the resulting risk level is embedded as an attribute in the CP-ABE session key.
 A low-risk key decrypts routine and sensitive records, a medium-risk key decrypts routine

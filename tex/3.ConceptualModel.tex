@@ -10,12 +10,13 @@ This chapter sets out the risk-adaptive CP-ABE framework and how it was built, f
 
 In the proposed framework, the right to decrypt a patient record depends on the user's attributes and on the assessed risk of the current login. A machine learning model scores each login from its context and the user's history, and the score is mapped to one of three risk levels (RISKLOW, RISKMEDIUM, RISKHIGH) that is written as an attribute into a short-lived CP-ABE session key. Records are encrypted under policies that require a suitable risk level, so a credential used from an unusual context yields a key that cannot decrypt sensitive data.
 
-The methodology has five phases (Figure~\ref{fig:methodology}). Phase~1 prepares the login data. Phase~2 builds the risk model and compares it with a statistical risk-based authentication baseline (RQ1). Phase~3 turns the score into risk levels. Phase~4 encrypts synthetic patient records under risk-aware policies and measures how often misused credentials are blocked and legitimate users challenged (RQ2). Phase~5 measures the computational cost of the scheme (RQ3).
+Figure~\ref{fig:methodology} gives an overview of the methodology in three parts. In the risk assessment part (A), real login data are sampled, cleaned and split, each login is described by 37 features, and a machine learning risk model, selected against the Freeman et al.\ baseline, scores it; the score is then cut into a Low, Medium or High risk level. In the access control part (B), synthetic patient records are divided into three sensitivity tiers, each encrypted under a CP-ABE policy that requires a suitable risk level, and the risk level of the current login is written into the session key next to the clinician's role and department. The evaluation part (C) answers the three research questions: how well the risk model detects attacks (RQ1), how many misused credentials the scheme stops and how many legitimate users it challenges (RQ2), and what it costs (RQ3). The rest of the chapter details each step: the data (Sections~\ref{sec:data} and~\ref{sec:prep}), the features (Section~\ref{sec:features}), the risk models (Section~\ref{sec:risk-models}), the risk levels (Section~\ref{sec:risk-levels}) and the CP-ABE design (Section~\ref{sec:cpabe-design}).
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics{figures/methodology_diagram.pdf}
-\caption{Methodology of the thesis in five phases, with the research question each phase answers. Solid arrows show data flow; the dashed arrow shows the risk thresholds being reused at every login.}
+% Source: figures/fig_overview.drawio (edit in draw.io, export as PDF with "Crop")
+\includegraphics[width=\textwidth]{figures/fig_overview.pdf}
+\caption{Overview of the methodology. (A) A machine learning model turns each login into a risk level. (B) The risk level is written into the CP-ABE session key, and each record tier's policy decides which levels may decrypt it. (C) The evaluation answers RQ1--RQ3.}
 \label{fig:methodology}
 \end{figure}
 
@@ -26,28 +27,8 @@ Figure~\ref{fig:system-model} shows the five entities of the system. \textbf{Cli
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}[
-  font=\footnotesize,
-  ent/.style={draw=black!75, line width=0.45pt, rounded corners=2pt, fill=black!4, align=center,
-              text width=3.0cm, minimum height=1.3cm, inner sep=3pt,
-              execute at begin node={\hyphenpenalty=10000}},
-  flow/.style={-{Stealth[length=2.2mm, width=1.7mm]}, line width=0.6pt, draw=black!80},
-  lab/.style={align=center, font=\footnotesize, inner sep=2pt}]
-\node[ent, text width=3.3cm] (dev)   at (1.8,0)   {\textbf{IoMT device / client}\\ clinician, or attacker with a stolen credential};
-\node[ent] (login) at (7.0,2.6)  {\textbf{Login service}\\ with risk engine};
-\node[ent] (ka)    at (12.6,2.6) {\textbf{Key authority}\\ holds the master key};
-\node[ent] (store) at (7.0,-2.6) {\textbf{Encrypted record store}\\ ciphertexts only};
-% (1) credential and context
-\draw[flow] (dev.north) |- node[lab, above, pos=0.75] {(1) credential and\\ login context} (login.west);
-% (2) attributes to key authority
-\draw[flow] (login.east) -- node[lab, above] {(2) attributes} (ka.west);
-% (3) session key back to the device
-\draw[flow] (ka.south) |- node[lab, below, pos=0.72] {(3) session key $\mathit{SK}$} ([yshift=3mm]dev.east);
-% (4) request and (5) ciphertext
-\draw[flow] ([yshift=-3mm]dev.east) -- ++(1.9,0) |- ([yshift=2.5mm]store.west);
-\node[lab, anchor=west] at (5.55,-1.25) {(4) request record};
-\draw[flow] ([yshift=-2.5mm]store.west) -| node[lab, below, pos=0.3] {(5) ciphertext $\mathit{CT}$} (dev.south);
-\end{tikzpicture}
+% Source: figures/fig_system.drawio (edit in draw.io, export as PDF with "Crop")
+\includegraphics[width=\textwidth]{figures/fig_system.pdf}
 \caption{Entities of the proposed system and the steps of one session. In step (2) the login service passes the clinician's role and department, the risk level and, if it applies, ONSITE to the key authority. The device decrypts the ciphertext locally with the session key; decryption fails if the key's attributes do not satisfy the record's policy.}
 \label{fig:system-model}
 \end{figure}
@@ -85,7 +66,15 @@ No public dataset links logins to medical records, so the records for RQ2 were g
 \section{Preprocessing}
 \label{sec:prep}
 
-Preprocessing turned the raw login data into a clean, leakage-free sample with training, validation and test sets.
+Preprocessing turned the raw login data into a clean, leakage-free sample with training, validation and test sets (Figure~\ref{fig:prep-pipeline}).
+
+\begin{figure}[!htbp]
+\centering
+% Source: figures/fig_dataprep.drawio
+\includegraphics[width=\textwidth]{figures/fig_dataprep.pdf}
+\caption{Data preparation steps, from the raw RBA login dataset to the user- and time-based split.}
+\label{fig:prep-pipeline}
+\end{figure}
 
 \subsection{Audit and Parquet Conversion}
 \label{sec:audit}
@@ -121,7 +110,15 @@ All 141 ATO logins fall between February and early November 2020, so only eight 
 \section{Feature Engineering}
 \label{sec:features}
 
-Each login and the user's earlier logins are turned into 37 numerical features in seven groups (Table~\ref{tab:feature_list}). Five groups describe the login relative to the user's own history and recent activity; the other two describe the login context and how common it is across all users.
+Each login and the user's earlier logins are turned into 37 numerical features in seven groups (Table~\ref{tab:feature_list}). Five groups describe the login relative to the user's own history and recent activity; the other two describe the login context and how common it is across all users. Figure~\ref{fig:feature-groups} summarises the groups.
+
+\begin{figure}[!htbp]
+\centering
+% Source: figures/fig_features.drawio
+\includegraphics[width=\textwidth]{figures/fig_features.pdf}
+\caption{The seven feature groups and the number of features in each, computed from a login and the user's earlier logins.}
+\label{fig:feature-groups}
+\end{figure}
 
 \input{tables/feature_groups}
 
@@ -144,7 +141,15 @@ Each user's logins are processed once, in time order, and a login's features are
 \section{Risk Scoring Models}
 \label{sec:risk-models}
 
-A risk model gives each login a score, higher meaning a more likely attack. The statistical baseline comes first, followed by the five candidate models, the handling of class imbalance and model selection.
+A risk model gives each login a score, higher meaning a more likely attack. The statistical baseline comes first, followed by the five candidate models, the handling of class imbalance and model selection (Figure~\ref{fig:model-pipeline}).
+
+\begin{figure}[!htbp]
+\centering
+% Source: figures/fig_models.drawio
+\includegraphics[width=\textwidth]{figures/fig_models.pdf}
+\caption{Risk model training and selection. Five candidate models are tuned on validation PR-AUC; the selected model and the Freeman et al.\ baseline are evaluated once on the same test logins.}
+\label{fig:model-pipeline}
+\end{figure}
 
 \subsection{Freeman et al.\ Baseline}
 \label{sec:freeman}
@@ -193,7 +198,15 @@ The selection rule was fixed before tuning: the candidate with the highest valid
 \section{Risk Level Assignment}
 \label{sec:risk-levels}
 
-The risk level is the coarse form of the score that goes into the session key. Three levels suffice for graded access in CP-ABE: full access, routine data only, and no access.
+The risk level is the coarse form of the score that goes into the session key. Three levels suffice for graded access in CP-ABE: full access, routine data only, and no access (Figure~\ref{fig:risk-bands}).
+
+\begin{figure}[!htbp]
+\centering
+% Source: figures/fig_risklevels.drawio
+\includegraphics[width=\textwidth]{figures/fig_risklevels.pdf}
+\caption{From risk score to risk level. The two thresholds split the score range into three levels, each with its own access (bands not drawn to scale).}
+\label{fig:risk-bands}
+\end{figure}
 
 The two thresholds are quantiles of the final model's scores on genuine validation logins. With $\mathcal{G}_{\mathrm{val}}$ the set of genuine validation logins and $s_i$ the score of login $i$,
 \begin{equation}
@@ -258,7 +271,15 @@ Restricted & \texttt{conditions.csv} and \texttt{medications.csv} matching the r
 \end{tabular}
 \end{table}
 
-Under these policies a RISKHIGH session opens nothing, a RISKMEDIUM session opens routine data only, and sensitive data need RISKLOW. Restricted data also require the doctor to be on site, and nurses can open routine records only.
+Under these policies a RISKHIGH session opens nothing, a RISKMEDIUM session opens routine data only, and sensitive data need RISKLOW. Restricted data also require the doctor to be on site, and nurses can open routine records only. Figure~\ref{fig:access-matrix} shows the resulting access for a doctor's session key.
+
+\begin{figure}[!htbp]
+\centering
+% Source: figures/fig_access.drawio
+\includegraphics[width=\textwidth]{figures/fig_access.pdf}
+\caption{Which record tiers a doctor's session key can decrypt at each risk level, for a record of the doctor's own department.}
+\label{fig:access-matrix}
+\end{figure}
 
 The restricted tier is defined by a case-insensitive keyword rule built from the conditions and medications in this population, covering mental health, HIV and substance use, which commonly receive extra legal protection. A medication is also restricted when its recorded reason is a restricted diagnosis, since the prescription reveals it. Items that reveal no protected diagnosis on their own, such as tobacco use or opioid painkillers prescribed for pain, were left out.
 
