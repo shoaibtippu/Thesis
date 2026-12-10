@@ -4,7 +4,7 @@
 
 Healthcare increasingly runs on networked devices. Wearable monitors, implantable sensors and remote diagnostic equipment send patient data in real time to hospitals, clinicians and cloud platforms. Together they form the Internet of Medical Things (IoMT), the healthcare branch of the Internet of Things (IoT). As the IoMT grows, keeping the data that moves through it away from unauthorised people has become a central security problem.
 
-Stolen credentials are among the leading ways attackers enter organisations. In the 2025 Verizon Data Breach Investigations Report they were the most common initial access vector, involved in 22\% of breaches~\cite{verizon2025dbir}, and they remain a recurring cause of healthcare breaches~\cite{verizon2026dbir}. An attacker holding a healthcare worker's login details has no defence to break, because conventional access control checks the credential and ignores the context of its use. The authenticated session can then decrypt everything the legitimate holder may see, including diagnoses, medication histories and mental health records. This chapter introduces the concepts behind this problem, states the problem and research questions, and outlines how the thesis addresses them.
+Stolen credentials are among the leading ways attackers enter organisations. In the 2025 Verizon Data Breach Investigations Report they were the most common initial access vector, involved in 22\% of breaches~\cite{verizon2025dbir}, and they remain a recurring cause of healthcare breaches~\cite{verizon2026dbir}. An attacker holding a healthcare worker's login details has no defence to break, because conventional access control checks the credential and ignores the context of its use. The authenticated session can then decrypt everything the legitimate holder may see, including diagnoses, medication histories and mental health records. This chapter introduces the concepts behind this problem, states the problem, research questions and objectives, and outlines how the thesis addresses them.
 
 \section{Background}
 \label{sec:background}
@@ -29,7 +29,7 @@ Risk-based authentication (RBA) adds a contextual check. For each login it compa
 
 Machine learning (ML) systems learn patterns from data and apply them to new cases. In security, supervised models learn from labelled examples of attacks and normal behaviour, while unsupervised models flag cases that depart from normal behaviour without needing attack labels. Gradient-boosted decision trees, such as LightGBM~\cite{ke2017lightgbm} and XGBoost~\cite{chen2016xgboost}, combine many small trees and perform strongly on tabular data such as login records. Isolation Forest~\cite{liu2008isolation}, an unsupervised method, isolates unusual records with few random splits. It is one of the candidate risk models in this thesis; its use as the risk score for access control was decided after the main results were seen and is reported separately as an exploratory analysis (Section~\ref{sec:exploratory}). Security decisions in healthcare must be justified, so explanation methods such as Shapley Additive Explanations (SHAP)~\cite{lundberg2017shap} and Local Interpretable Model-Agnostic Explanations (LIME) show which features drove each prediction.
 
-In IoMT security, Zabeehullah et al.\ combine a generative adversarial network (GAN) with a bidirectional long short-term memory network (BiLSTM) for interpretable threat detection~\cite{ullah2025interpretable}, and Anjum et al.\ use a Random Forest classifier to update blockchain access policies from observed behaviour~\cite{anjum2025blockchain}. Both act at the detection or policy layer and leave the encryption layer unchanged. To the best of the author's knowledge, no existing IoMT mechanism feeds an ML risk score into CP-ABE access control.
+In IoMT security, Zabeehullah et al.\ combine a generative adversarial network (GAN) with a bidirectional long short-term memory network (BiLSTM) for interpretable threat detection~\cite{ullah2025interpretable}, and Anjum et al.\ use a Random Forest classifier to update blockchain access policies from observed behaviour~\cite{anjum2025blockchain}. Park et al.\ score each IoMT access event with an Isolation Forest and its deviation from the user's usual behaviour, and then permit the event, require step-up authentication or restrict it~\cite{park2026identity}. All three act at the detection or policy layer and leave the encryption layer unchanged. To the best of the author's knowledge, no existing IoMT mechanism feeds an ML risk score into CP-ABE access control.
 Figure~\ref{fig:system-overview} outlines the approach proposed in this thesis.
 
 \begin{figure}[!htbp]
@@ -46,69 +46,79 @@ records only, and a high-risk key decrypts nothing, so the user must re-authenti
 \section{Motivation}
 \label{sec:motivation}
 
-Patient diagnoses, medication histories and mental health records exposed through stolen credentials can be used for insurance fraud, targeted harm or extortion. None of the IoMT access control schemes reviewed in this thesis prevents this exposure at the cryptographic layer. An attacker with a healthcare worker's credentials gains the same decryption rights as the legitimate holder, however implausible the access context: a login from a foreign country on an unrecognised device at an unusual hour raises no barrier at the data layer. Detection systems can flag anomalies but cannot withhold data, and cryptographic controls protect data without seeing how credentials are used.
+Patient diagnoses, medication histories and mental health records exposed through stolen credentials can be used for insurance fraud, targeted harm or extortion. Current IoMT systems already assess the risk of a login, but they act on that risk only when deciding whether to admit the session. None of the IoMT access control schemes reviewed in this thesis prevents this exposure at the cryptographic layer. An attacker with a healthcare worker's credentials gains the same decryption rights as the legitimate holder, however implausible the access context: a login from a foreign country on an unrecognised device at an unusual hour raises no barrier at the data layer. Detection systems can flag anomalies but cannot withhold data, and cryptographic controls protect data without seeing how credentials are used.
 
-Embedding a login risk score as an attribute in a CP-ABE session key makes the encryption layer risk-aware. A low-risk session receives a key that can decrypt sensitive medical records; a high-risk session receives a restricted key that cannot, even though the credential is cryptographically valid. Because the protection sits on the encrypted data, an attacker with a stolen credential can bypass it only by also reproducing the legitimate user's login context. This thesis proposes, implements and evaluates such a system.
+Embedding a login risk level as an attribute in a CP-ABE session key makes the encryption layer risk-aware. A low-risk session receives a key that can decrypt sensitive medical records; a high-risk session receives a restricted key that cannot, even though the credential is cryptographically valid. Because the protection sits on the encrypted data, an attacker with a stolen credential can bypass it only by also reproducing the legitimate user's login context, so it also matters how far the protection holds as an attacker copies more of that context.
+
+Such a scheme is only as useful as its risk estimate and its cost allow. A learned risk model is worth adopting if it detects credential misuse better than the statistical risk-based authentication approach already used in practice, when both are tested on the same large-scale login data. IoMT gateways and clinical devices also have limited computing power, so the extra cost of reissuing session keys whenever the risk level changes has to stay small. This thesis proposes, implements and evaluates such a system against these requirements.
 
 \section{Problem Statement}
 \label{sec:problemstatement}
 
-Most IoMT authentication schemes judge a request from key material alone. ASMR~\cite{xu2025asmr} verifies that authorised patients and clinicians co-signed a record, and PQ-CLSCL~\cite{xu2025pqclscl} rejects replayed messages, but neither examines the context of credential use. RBA compares the IP address, network and device of a login with the user's own history~\cite{freeman2016you,wiefling2023pump}. Published RBA evaluations, however, rely on the statistical model of Freeman et al.~\cite{freeman2016you,wiefling2023pump}, while machine learning in IoMT security has mainly been applied to threat detection and authenticator selection~\cite{ullah2025interpretable,mavhemwa2025naivebayes,saleem2025ml}. The reviewed literature has not established whether a learned model identifies credential-misuse logins more accurately than this statistical baseline when both are evaluated on large-scale login data.
-
-A second gap is that a risk decision made at login does not reach the data. A login judged risky is challenged with an additional factor, and one that passes is admitted with the full rights of the account~\cite{wiefling2023pump}. Existing CP-ABE schemes for healthcare grant decryption to any key whose attributes satisfy the ciphertext policy~\cite{bethencourt2007cpabe,ding2026badsabe,liang2024access}, and the analytics framework of Bharath Babu and Jothi authorises access through similarly static policies~\cite{bharathbabu2025zkp}. A stolen credential with valid attributes therefore decrypts the same patient records as the legitimate user, from any device or location.
-
-IoMT gateways and clinical devices have limited computing resources, so recent CP-ABE schemes for healthcare emphasise computational efficiency~\cite{ding2026badsabe,liang2024access}. In CP-ABE, changing what a user may decrypt normally requires attribute revocation or a new key~\cite{liang2024access}. If access is to follow the risk of each session, keys must be reissued whenever that risk changes, and the cost of this relative to static CP-ABE has not been measured.
-
-These limitations call for access control in which a learned estimate of login risk is enforced at the cryptographic layer. To the best of the author's knowledge, no existing IoMT scheme makes decryption rights depend on the assessed risk of the current login. Such access must also be shown to be accurate enough to block credential misuse without challenging legitimate users too often, and efficient enough for IoMT settings.
+Current IoMT systems protect patient records at two separate layers. Attribute-based encryption decides which keys can decrypt a record using fixed attributes such as role and department, while recent machine learning approaches assess the risk of each login and respond by permitting it, requesting an additional authentication step or restricting it. The limitation is that the risk decision is enforced only at the authentication or policy level. The encryption still grants the same decryption rights to every key with valid attributes, whatever the risk of the login that produced it. As a result, a session that passes the risk check, or bypasses the policy layer, can decrypt every record its role allows, and an attacker with a stolen clinician credential can read the same sensitive data as the clinician. Moreover, these risk models have been evaluated mainly on simulated or relabelled data without comparison against an established risk-based authentication baseline, and the cost of making decryption depend on login risk in resource-constrained IoMT settings has not been measured.
 
 \section{Research Questions}
 \label{sec:researchquestions}
 
-Three research questions follow, one for each limitation in Section~\ref{sec:problemstatement}, taken in the same order:
+Three research questions follow from the limitations in Section~\ref{sec:problemstatement}. The missing comparison with an established risk-based authentication baseline leads to RQ1, the gap between risk decisions and encryption leads to RQ2, and the unmeasured cost leads to RQ3:
 
-\begin{enumerate}
-    \item To what extent can a machine learning model trained on login-context and user-history features identify credential-misuse login attempts more accurately than a statistical risk-based authentication baseline?
-    \item How effectively does embedding the machine learning risk level as an attribute in CP-ABE session keys prevent misused credentials from decrypting sensitive IoMT records, and what false challenge rate does it impose on legitimate users?
-    \item What computational overhead, including session-key reissue, does risk-adaptive CP-ABE introduce compared with static CP-ABE?
-\end{enumerate}
+\begin{description}
+    \item[RQ1 (Risk Detection):] By how much can a machine learning model trained on login-context and user-history features improve the detection of credential-misuse login attempts compared with the established statistical risk-based authentication approach, when both are evaluated on large-scale login data?
+    \item[RQ2 (Cryptographic Enforcement):] How much more effectively does embedding the machine learning risk level as an attribute in CP-ABE session keys prevent misused credentials from decrypting sensitive IoMT records than current static CP-ABE and login-only risk-based authentication, and at what cost in additional challenges to legitimate users?
+    \item[RQ3 (Computational Overhead):] How much additional computational cost, including session-key reissue, does risk-adaptive CP-ABE introduce compared with current static CP-ABE, and does this cost remain practical for resource-constrained IoMT settings?
+\end{description}
 
 \section{Objectives}
 \label{sec:objectives}
 
-Each objective below corresponds to the research question with the same number:
+The research objectives below address the research questions: RO1 answers RQ1, RO2 to RO4 answer RQ2, and RO5 answers RQ3.
 
-\begin{enumerate}
-    \item To develop machine learning models that score the risk of login attempts from login-context and user-history features, and to compare their detection performance with a statistical risk-based authentication baseline.
-    \item To design and implement a risk-adaptive CP-ABE scheme that embeds the risk level in short-lived session keys and enforces sensitivity-tiered access policies on patient records, and to measure its attack block rate and false challenge rate under simulated credential misuse.
-    \item To measure the key generation, encryption, decryption, and session-key reissue costs of the risk-adaptive scheme and compare them with static CP-ABE.
-\end{enumerate}
+\begin{description}
+    \item[RO1:] Develop a machine learning model that estimates the risk of each login from its context and the user's login history, and determine how far it improves the detection of credential misuse compared with the established statistical risk-based authentication approach on large-scale login data.
+    \item[RO2:] Design and validate a risk-adaptive CP-ABE access scheme that converts each login's risk into a risk level and embeds it in short-lived session keys, so that patient records of different sensitivity can be decrypted only at the risk levels their policies permit.
+    \item[RO3:] Evaluate how much more effectively the risk-adaptive scheme prevents misused credentials from decrypting sensitive records than static CP-ABE and login-only risk-based authentication, and how often it challenges legitimate users.
+    \item[RO4:] Assess how the protection changes as an attacker imitates more of the victim's usual login context, in order to identify the limits of risk-adaptive decryption.
+    \item[RO5:] Measure the additional computational cost of risk-adaptive CP-ABE, including session-key reissue, compared with static CP-ABE, and determine whether it remains practical for resource-constrained IoMT settings.
+\end{description}
 
 \section{Research Contributions}
 \label{sec:contributions}
 The thesis makes three contributions:
 \begin{enumerate}
-\item A risk-adaptive CP-ABE design for the IoMT in which the right to decrypt depends on
-both the user's attributes and the assessed risk of the current login, enforced through a
-risk attribute in short-lived session keys and sensitivity-tiered access policies.
-\item A comparison of machine learning risk models with a statistical risk-based
-authentication baseline on large-scale login data, reported with confidence intervals and
-feature-level explanations.
-\item An evaluation of the integrated system under simulated credential misuse of increasing
-difficulty, measuring the attack block rate, the false challenge rate and the cryptographic
-overhead compared with static CP-ABE.
+\item A risk-adaptive CP-ABE design for the IoMT in which the right to decrypt depends on both the user's attributes and the assessed risk of the current login, enforced through a risk attribute in short-lived session keys and sensitivity-tiered access policies.
+\item A comparison of machine learning risk models with a statistical risk-based authentication baseline on large-scale login data, reported with confidence intervals, significance tests and feature-level explanations.
+\item An evaluation of the integrated system against real attack logins and simulated credential misuse of increasing difficulty, comparing its attack block rate and false challenge rate with static CP-ABE and login-only risk-based authentication, and measuring its cryptographic overhead, including session-key reissue, relative to static CP-ABE.
 \end{enumerate}
 
 \section{Scope and Limitations}
 \label{sec:scope}
 
-The research covers access control over electronic health records in cloud-connected IoMT infrastructure, against credential misuse at the cryptographic layer. Outside the scope are physical device security and network-layer intrusion detection; IoT deployments outside healthcare; continuous in-session risk monitoring after the initial login; and key-policy attribute-based encryption (KP-ABE) or other cryptographic schemes beyond CP-ABE. The evaluation uses a synthesised login dataset and synthetic patient records generated with Synthea~\cite{walonoski2018synthea}; deployment in a live clinical environment and integration with operational electronic health record systems are not covered.
+The research covers access control over electronic health records in cloud-connected IoMT
+infrastructure, against credential misuse at the cryptographic layer. Outside the scope are
+physical device security and network-layer intrusion detection; IoT deployments outside
+healthcare; insider misuse, in which a legitimate user abuses their own account from their usual
+context; compromise of the key authority, which is assumed to be trusted; continuous in-session
+risk monitoring after the initial login; and key-policy attribute-based encryption (KP-ABE) or
+other cryptographic schemes beyond CP-ABE. The evaluation uses a synthesised login dataset and
+synthetic patient records generated with Synthea~\cite{walonoski2018synthea}; deployment in a
+live clinical environment and integration with operational electronic health record systems are
+not covered.
 
-The study has four limitations. First, the login dataset comes from a general online service, not a hospital, because no public medical login dataset exists. Second, risk is assessed at login only, so behaviour later in a session is not monitored. Third, an attacker who reproduces the legitimate user's login context may receive a low-risk key. Fourth, credential misuse is simulated, not observed in a live clinical system.
+The study has six limitations. First, the login dataset comes from a general online service
+rather than a hospital, because no public dataset of clinician logins to IoMT platforms is
+available. Second, most attack labels in this dataset come from known attack IP addresses, and
+genuine account takeovers are rare, which limits how firmly conclusions about real account
+takeovers can be drawn. Third, risk is assessed at login only, so a change in behaviour later in
+a session does not affect the session key until it is reissued. Fourth, an attacker who
+reproduces the legitimate user's login context, such as their location and network, may still
+receive a low-risk key. Fifth, credential misuse, clinician roles, departments and on-site
+status are simulated rather than observed in a live clinical system. Sixth, computational costs
+were measured on a laptop, and would be higher on resource-constrained IoMT hardware.
 
 \section{Research Methodology}
 \label{sec:researchmethodology}
 
-The research has three sequential phases, each producing an artefact that can be tested on its own. The first builds and evaluates a machine learning risk model on a large-scale synthesised login dataset of 31,269,264 login attempts from 4,304,857 users~\cite{wiefling2022rbadataset}. The second integrates the trained model into a CP-ABE access control scheme, embedding the assessed risk level as an attribute in short-lived session keys built with the Charm-Crypto framework~\cite{akinyele2013charm}. The third evaluates the integrated system under simulated credential misuse, measuring the attack block rate, the false challenge rate for legitimate users, session-key reissue time and cryptographic overhead relative to a static CP-ABE baseline. The first phase answers the first research question, the second and third together answer the second, and the cryptographic benchmarks of the third answer the third. Chapter~\ref{cha:framework} describes the framework, and Chapter~\ref{cha:results} the experimental setup and evaluation methodology.
+The research has three sequential phases, each producing an artefact that can be tested on its own. The first builds and evaluates a machine learning risk model on a large-scale synthesised login dataset of 31,269,264 login attempts from 4,304,857 users~\cite{wiefling2022rbadataset}. The second integrates the trained model into a CP-ABE access control scheme, embedding the assessed risk level as an attribute in short-lived session keys built with the Charm-Crypto framework~\cite{akinyele2013charm}. The third evaluates the integrated system on the attack logins of the test set and under simulated credential misuse of increasing difficulty. It compares the attack block rate and the false challenge rate for legitimate users with static CP-ABE and login-only RBA, and measures session-key reissue time and cryptographic overhead relative to static CP-ABE. The first phase addresses RO1 and answers RQ1. The second phase (RO2) and the misuse evaluation of the third (RO3 and RO4) together answer RQ2, and the cryptographic benchmarks of the third (RO5) answer RQ3. Chapter~\ref{cha:framework} describes the framework, and Chapter~\ref{cha:results} the experimental setup and evaluation methodology.
 
 \section{Thesis Organisation}
 \label{sec:section_ThesisOrg}
@@ -118,4 +128,4 @@ The remaining chapters are organised as follows. Chapter 2 reviews the literatur
 \section{Chapter Summary}
 \label{sec:section_Sum}
 
-This chapter introduced credential misuse in the IoMT and its background in CP-ABE, RBA and machine learning. It set out three limitations of existing work, the research questions and objectives drawn from them, the contributions, scope and limitations, and the three-phase methodology. The next chapter reviews the literature in detail.
+This chapter introduced credential misuse in the IoMT and its background in CP-ABE, RBA and machine learning. It set out three limitations of existing work: risk decisions stop at the authentication or policy layer, learned risk models lack a comparison with the established RBA baseline, and the cost of risk-dependent decryption is unknown. From these it derived three research questions and five objectives, and it stated the contributions, the scope and six limitations, and the three-phase methodology. The next chapter reviews the literature in detail.
