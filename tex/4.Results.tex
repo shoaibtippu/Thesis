@@ -8,7 +8,7 @@ This chapter describes the dataset, environment and evaluation methodology, then
 \section{Introduction}
 \label{sec:ch4-intro}
 
-The experiments test the framework of Chapter~\ref{cha:framework} against the three research questions. RQ1 compares the machine learning risk model with the statistical RBA model of Freeman et al.~\cite{freeman2016you} on a large login dataset. RQ2 measures how far embedding the risk level in CP-ABE session keys keeps misused credentials away from medical records, and at what cost to genuine users. RQ3 measures the computational overhead of the scheme compared with static CP-ABE.
+The experiments test the framework of Chapter~\ref{cha:framework} against the three research questions. RQ1 compares the machine learning risk model with the statistical RBA model of Freeman et al.~\cite{freeman2016you} on a large login dataset. RQ2 measures how much more effectively embedding the risk level in CP-ABE session keys keeps misused credentials away from medical records than static CP-ABE and login-only RBA, and at what cost to genuine users. RQ3 measures the computational overhead of the scheme, including session-key reissue, compared with static CP-ABE, and whether it remains practical for resource-constrained IoMT settings.
 
 All numbers come from the final run of the pipeline. Unless stated otherwise, values in square brackets are 95\% user-level bootstrap confidence intervals with 1,000 resamples (Section~\ref{sec:eval-rq1}). Rates are given in per cent and times in milliseconds.
 
@@ -41,7 +41,7 @@ The cleaned sample was examined before any model was trained, and what it showed
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/eda_novelty_rates.pdf}
-\caption{Share of logins (excluding each user's first) that use a country, ASN, browser family or device type not seen in the user's earlier logins.}
+\caption[Share of logins with new login attributes]{Share of logins (excluding each user's first) that use a country, ASN, browser family or device type not seen in the user's earlier logins.}
 \label{fig:eda_novelty_rates}
 \end{figure}
 
@@ -119,10 +119,10 @@ To judge whether the cost is practical, two reference points are used. First, th
 
 The results for each research question are reported and interpreted in turn, each closing with a short answer, and a post hoc exploratory analysis follows.
 
-\subsection{RQ1: Detecting Credential Misuse}
+\subsection{RQ1: Risk Detection}
 \label{sec:rq1}
 
-RQ1 asks whether a machine learning risk model detects credential misuse better than the statistical RBA model of Freeman et al.~\cite{freeman2016you}. The expectation recorded before training was that the Freeman baseline would do poorly on attack-IP logins and better on account takeovers, and that any gain from machine learning would come mainly from global and velocity features.
+RQ1 asks by how much a machine learning risk model improves the detection of credential misuse compared with the statistical RBA model of Freeman et al.~\cite{freeman2016you}. The expectation recorded before training was that the Freeman baseline would do poorly on attack-IP logins and better on account takeovers, and that any gain from machine learning would come mainly from global and velocity features.
 
 \subsubsection{Model Selection and Feature Groups}
 \label{sec:rq1-validation}
@@ -154,7 +154,7 @@ SHAP values~\cite{lundberg2017shap} were used to explain the final model, and it
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.7\textwidth]{figures/rq1_shap_summary.pdf}
-\caption{SHAP values of the final model for 5,000 random test logins; colour shows the feature value.}
+\caption[SHAP summary of the final model]{SHAP values of the final model for 5,000 random test logins; colour shows the feature value.}
 \label{fig:rq1_shap_summary}
 \end{figure}
 
@@ -165,10 +165,10 @@ The scores lie in a narrow range (mean 0.214 against a positive rate of 0.103, B
 \paragraph{Answer to RQ1.} On the main label, the machine learning model detects credential misuse significantly better than the Freeman et al.\ baseline. At the threshold fixed on validation data for a 1\% false-positive rate, XGBoost detects 32.1\% of attacks against 3.9\% for Freeman-Laplace, and its PR-AUC is 0.699 [0.685, 0.713] against 0.219 [0.210, 0.227], a difference of +0.480 [0.465, 0.495] ($p < 0.001$). Most of the gain comes from global-rarity and velocity features rather than the user's own history. On the 28 confirmed account takeovers, XGBoost is not significantly better than Freeman-global (ROC-AUC 0.848 against 0.815, $p = 0.282$) and flags none of them at its operating threshold.
 
 %==========================================================================
-\subsection{RQ2: Risk-Adaptive Access Control}
+\subsection{RQ2: Cryptographic Enforcement}
 \label{sec:rq2}
 
-RQ2 asks how far embedding the risk level in CP-ABE session keys limits access to medical records through misused credentials, and at what cost to genuine users.
+RQ2 asks how much more effectively embedding the risk level in CP-ABE session keys limits access to medical records through misused credentials than static CP-ABE and login-only RBA, and at what cost to genuine users. The misuse simulation also shows how the protection changes as an attacker imitates more of the victim's login context (RO4).
 
 \subsubsection{Risk Levels and Threshold Sensitivity}
 \label{sec:rq2-levels}
@@ -203,13 +203,13 @@ The planned Freeman-global baseline does much better here. At a similar false ch
 
 Encryption also costs storage: an average record of 682 bytes of JSON occupies 3,172 bytes as a serialised CP-ABE ciphertext, so the 34.0~MB of plaintext records become 158.1~MB, 4.65 times as much.
 
-\paragraph{Answer to RQ2.} Embedding the machine learning risk level in CP-ABE session keys keeps 78.75\% [76.92, 80.52] of attack-IP sessions away from sensitive records and 77.41\% [74.49, 79.72] away from restricted records, at a false challenge rate of 4.98\% for sensitive, 4.00\% for restricted and 1.04\% for routine records. A login-time check with Freeman-Laplace blocks 16.95\% of attack-IP sessions from sensitive records at a similar cost. The protection is only as good as the risk score, though: simulated misuse from an ordinary network without bursts is blocked from sensitive records in only 5.86--13.56\% of cases, whereas the planned Freeman-global baseline blocks 18.00--50.25\% at the same false challenge rate.
+\paragraph{Answer to RQ2.} Embedding the machine learning risk level in CP-ABE session keys keeps 78.75\% [76.92, 80.52] of attack-IP sessions away from sensitive records and 77.41\% [74.49, 79.72] away from restricted records, at a false challenge rate of 4.98\% for sensitive, 4.00\% for restricted and 1.04\% for routine records. Static CP-ABE keeps none of these sessions out, and login-only RBA with Freeman-Laplace blocks 16.95\% of attack-IP sessions from sensitive records at a similar cost. The protection is only as good as the risk score, though: simulated misuse from an ordinary network without bursts is blocked from sensitive records in only 5.86--13.56\% of cases, whereas the planned Freeman-global baseline blocks 18.00--50.25\% at the same false challenge rate.
 
 %==========================================================================
 \subsection{RQ3: Computational Overhead}
 \label{sec:rq3}
 
-RQ3 asks how much computation the risk-adaptive scheme adds to static CP-ABE. Medians are quoted in the text; the tables add the mean with its 95\% bootstrap confidence interval and the 95th percentile (P95).
+RQ3 asks how much computation the risk-adaptive scheme, including session-key reissue, adds to static CP-ABE, and whether this cost remains practical for resource-constrained IoMT settings. Medians are quoted in the text; the tables add the mean with its 95\% bootstrap confidence interval and the 95th percentile (P95).
 
 \subsubsection{Scaling and Cost of the Risk Attribute}
 \label{sec:rq3-scaling}
@@ -219,7 +219,7 @@ Figure~\ref{fig:rq3_timing_vs_attributes} shows how the CP-ABE operations scale 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/rq3_timing_vs_attributes.pdf}
-\caption{CP-ABE operation times (left; mean and standard deviation) and serialised sizes (right) by number of attributes.}
+\caption[CP-ABE operation times and sizes by number of attributes]{CP-ABE operation times (left; mean and standard deviation) and serialised sizes (right) by number of attributes.}
 \label{fig:rq3_timing_vs_attributes}
 \end{figure}
 
@@ -299,4 +299,4 @@ Four kinds of threat limit how far the results can be trusted and generalised.
 \section{Chapter Summary}
 \label{sec:ch4-summary}
 
-For RQ1, XGBoost detected credential misuse on the main label much better than the Freeman et al.\ baseline (PR-AUC 0.699 against 0.219), mainly through global-rarity and velocity features, but was not significantly better on the 28 confirmed account takeovers. For RQ2, embedding the risk level in CP-ABE session keys blocked 78.75\% of attack-IP sessions from sensitive records at a false challenge rate of 4.98\%, where static CP-ABE blocked none, yet careful simulated misuse was mostly rated low risk. For RQ3, the design added about 26~ms per login on a laptop, most of it in key generation on the key authority. Chapter~\ref{cha:_Conclusion} draws conclusions from these results and outlines future work.
+For RQ1, XGBoost detected credential misuse on the main label much better than the Freeman et al.\ baseline (PR-AUC 0.699 against 0.219), mainly through global-rarity and velocity features, but was not significantly better on the 28 confirmed account takeovers. For RQ2, embedding the risk level in CP-ABE session keys blocked 78.75\% of attack-IP sessions from sensitive records at a false challenge rate of 4.98\%, where static CP-ABE blocked none and login-only RBA with Freeman-Laplace blocked 16.95\%, yet careful simulated misuse was mostly rated low risk. For RQ3, the design added about 26~ms per login on a laptop, most of it in key generation on the key authority, which stays well below the 100~ms reference point. Chapter~\ref{cha:_Conclusion} draws conclusions from these results and outlines future work.

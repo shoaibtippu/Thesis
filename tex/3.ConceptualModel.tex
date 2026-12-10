@@ -16,7 +16,7 @@ Figure~\ref{fig:methodology} gives an overview of the methodology in three parts
 \centering
 % Source: figures/fig_overview.drawio (edit in draw.io, export as PDF with "Crop")
 \includegraphics[width=\textwidth]{figures/fig_overview.pdf}
-\caption{Overview of the methodology. (A) A machine learning model turns each login into a risk level. (B) The risk level is written into the CP-ABE session key, and each record tier's policy decides which levels may decrypt it. (C) The evaluation answers RQ1--RQ3.}
+\caption[Overview of the methodology]{Overview of the methodology. (A) A machine learning model turns each login into a risk level. (B) The risk level is written into the CP-ABE session key, and each record tier's policy decides which levels may decrypt it. (C) The evaluation answers RQ1--RQ3.}
 \label{fig:methodology}
 \end{figure}
 
@@ -29,7 +29,7 @@ Figure~\ref{fig:system-model} shows the five entities of the system. \textbf{Cli
 \centering
 % Source: figures/fig_system.drawio (edit in draw.io, export as PDF with "Crop")
 \includegraphics[width=\textwidth]{figures/fig_system.pdf}
-\caption{Entities of the proposed system and the steps of one session. In step (2) the login service passes the clinician's role and department, the risk level and, if it applies, ONSITE to the key authority. The device decrypts the ciphertext locally with the session key; decryption fails if the key's attributes do not satisfy the record's policy.}
+\caption[System model of the proposed framework]{Entities of the proposed system and the steps of one session. In step (2) the login service passes the clinician's role and department, the risk level and, if it applies, ONSITE to the key authority. The device decrypts the ciphertext locally with the session key; decryption fails if the key's attributes do not satisfy the record's policy.}
 \label{fig:system-model}
 \end{figure}
 
@@ -86,7 +86,7 @@ Preprocessing turned the raw login data into a clean, leakage-free sample with t
 \centering
 % Source: figures/fig_dataprep.drawio
 \includegraphics[width=\textwidth]{figures/fig_dataprep.pdf}
-\caption{Data preparation steps, from the raw RBA login dataset to the user- and time-based split.}
+\caption[Data preparation steps]{Data preparation steps, from the raw RBA login dataset to the user- and time-based split.}
 \label{fig:prep-pipeline}
 \end{figure}
 
@@ -130,7 +130,7 @@ Each login and the user's earlier logins are turned into 37 numerical features i
 \centering
 % Source: figures/fig_features.drawio
 \includegraphics[width=\textwidth]{figures/fig_features.pdf}
-\caption{The seven feature groups and the number of features in each, computed from a login and the user's earlier logins.}
+\caption[Login feature groups]{The seven feature groups and the number of features in each, computed from a login and the user's earlier logins.}
 \label{fig:feature-groups}
 \end{figure}
 
@@ -161,7 +161,7 @@ A risk model gives each login a score, higher meaning a more likely attack. The 
 \centering
 % Source: figures/fig_models.drawio
 \includegraphics[width=\textwidth]{figures/fig_models.pdf}
-\caption{Risk model training and selection. Five candidate models are tuned on validation PR-AUC; the selected model and the Freeman et al.\ baseline are evaluated once on the same test logins.}
+\caption[Risk model training and selection]{Risk model training and selection. Five candidate models are tuned on validation PR-AUC; the selected model and the Freeman et al.\ baseline are evaluated once on the same test logins.}
 \label{fig:model-pipeline}
 \end{figure}
 
@@ -218,7 +218,7 @@ The risk level is the coarse form of the score that goes into the session key. T
 \centering
 % Source: figures/fig_risklevels.drawio
 \includegraphics[width=\textwidth]{figures/fig_risklevels.pdf}
-\caption{From risk score to risk level. The two thresholds split the score range into three levels, each with its own access (bands not drawn to scale).}
+\caption[Mapping of risk scores to risk levels]{From risk score to risk level. The two thresholds split the score range into three levels, each with its own access (bands not drawn to scale).}
 \label{fig:risk-bands}
 \end{figure}
 
@@ -271,7 +271,7 @@ Because patient data differ in sensitivity, records were divided into three tier
 
 \begin{table}[!htbp]
 \centering
-\caption{Record tiers, their Synthea sources and their CP-ABE access policies. DEPT is replaced by the patient's department.}
+\caption[Record tiers and CP-ABE access policies]{Record tiers, their Synthea sources and their CP-ABE access policies. DEPT is replaced by the patient's department.}
 \label{tab:tiers}
 \small\setstretch{1.0}
 \begin{tabular}{@{}l P{5.7cm} P{7.3cm}@{}}
@@ -291,7 +291,7 @@ Under these policies a RISKHIGH session opens nothing, a RISKMEDIUM session open
 \centering
 % Source: figures/fig_access.drawio
 \includegraphics[width=\textwidth]{figures/fig_access.pdf}
-\caption{Which record tiers a doctor's session key can decrypt at each risk level, for a record of the doctor's own department.}
+\caption[Record tiers decryptable at each risk level]{Which record tiers a doctor's session key can decrypt at each risk level, for a record of the doctor's own department.}
 \label{fig:access-matrix}
 \end{figure}
 

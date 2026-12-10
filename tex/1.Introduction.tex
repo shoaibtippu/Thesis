@@ -60,7 +60,7 @@ Figure~\ref{fig:iomt-access}.
   \end{scope}
   \node[font=\scriptsize\itshape, anchor=south] at ([yshift=3pt]focus.south) {Focus of this thesis};
 \end{tikzpicture}
-\caption{Access to data in a typical IoMT system. Sensors authenticate to a gateway with device
+\caption[Access to data in a typical IoMT system]{Access to data in a typical IoMT system. Sensors authenticate to a gateway with device
 keys, while clinicians reach patient records through an application login, which is the step
 addressed in this thesis.}
 \label{fig:iomt-access}
@@ -96,7 +96,7 @@ Figure~\ref{fig:system-overview} outlines the approach proposed in this thesis.
 \centering
 % Source: figures/system_overview.drawio (edit in draw.io, export as PDF with "Crop")
 \includegraphics[width=\textwidth]{figures/system_overview.pdf}
-\caption{Proposed system overview. The machine learning risk model scores each login from its
+\caption[Overview of the proposed system]{Proposed system overview. The machine learning risk model scores each login from its
 context, and the resulting risk level is embedded as an attribute in the CP-ABE session key.
 A low-risk key decrypts routine and sensitive records, a medium-risk key decrypts routine
 records only, and a high-risk key decrypts nothing, so the user must re-authenticate.}
@@ -183,7 +183,7 @@ The research has three sequential phases, each producing an artefact that can be
 \section{Thesis Organisation}
 \label{sec:section_ThesisOrg}
 
-The remaining chapters are organised as follows. Chapter 2 reviews the literature on cryptographic access control, authentication and machine learning for IoMT security, and identifies the research gaps. Chapter 3, Conceptual Framework/Model, presents the proposed model, the data collection and preprocessing, and each component of the framework: the login features, the risk scoring models, the risk levels and the risk-adaptive CP-ABE scheme. Chapter 4, Experimental Setup and Discussion, describes the dataset, hardware, software and evaluation methodology, discusses the results for each research question, and compares the proposed system with the baselines and related studies. Chapter 5, Conclusion and Future Work, answers the research questions and treats the limitations as directions for future research.
+The remaining chapters are organised as follows. Chapter 2 reviews the literature on cryptographic access control, authentication and machine learning for IoMT security, and identifies the research gaps. Chapter 3, Conceptual Framework/Model, presents the proposed model, the data collection and preprocessing, and each component of the framework: the login features, the risk scoring models, the risk levels and the risk-adaptive CP-ABE scheme. Chapter 4, Experimental Setup and Discussion, describes the dataset, hardware, software and evaluation methodology, discusses the results for each research question, and compares the proposed system with the baselines and related studies. Chapter 5, Conclusion and Future Work, answers the research questions, reviews the research objectives and treats the limitations as directions for future research.
 
 \section{Chapter Summary}
 \label{sec:section_Sum}
