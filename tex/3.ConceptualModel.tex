@@ -10,20 +10,20 @@ This chapter sets out the risk-adaptive CP-ABE framework and how it was built, f
 
 In the proposed framework, the right to decrypt a patient record depends on the user's attributes and on the assessed risk of the current login. A machine learning model scores each login from its context and the user's history, and the score is mapped to one of three risk levels (RISKLOW, RISKMEDIUM, RISKHIGH) that is written as an attribute into a short-lived CP-ABE session key. Records are encrypted under policies that require a suitable risk level, so a credential used from an unusual context yields a key that cannot decrypt sensitive data.
 
-Figure~\ref{fig:methodology} gives an overview of the methodology in three parts. In the risk assessment part (A), synthesised login data are sampled, cleaned and split, each login is described by 37 features, and a machine learning risk model, selected against the Freeman et al.\ baseline, scores it; the score is then cut into a Low, Medium or High risk level. In the access control part (B), synthetic patient records are divided into three sensitivity tiers, each encrypted under a CP-ABE policy that requires a suitable risk level, and the risk level of the current login is written into the session key next to the clinician's role and department. The evaluation part (C) answers the three research questions: how well the risk model detects attacks (RQ1), how many misused credentials the scheme stops and how many legitimate users it challenges (RQ2), and what it costs (RQ3). The rest of the chapter details the research design (Section~\ref{sec:research-design}) and then each step: the data (Sections~\ref{sec:data} and~\ref{sec:prep}), the features (Section~\ref{sec:features}), the risk models (Section~\ref{sec:risk-models}), the risk levels (Section~\ref{sec:risk-levels}) and the CP-ABE design (Section~\ref{sec:cpabe-design}).
+Figure~\ref{fig:methodology} gives an overview of the methodology in three parts. In the risk assessment part (A), synthesised login data are sampled, cleaned and split, each login is described by 37 features, and a machine learning risk model, selected against the Freeman et al.\ baseline, scores it; the score is then cut into a Low, Medium or High risk level. In the access control part (B), synthetic patient records are divided into three sensitivity tiers, each encrypted under a CP-ABE policy that requires a suitable risk level, and the risk level of the current login is written into the session key next to the clinician's role and department. The evaluation part (C) is designed to answer the three research questions: how well the risk model detects attacks (RQ1), how many misused credentials the scheme stops and how many legitimate users it challenges (RQ2), and what it costs (RQ3). The rest of the chapter details the research design (Section~\ref{sec:research-design}) and then each step: the data (Sections~\ref{sec:data} and~\ref{sec:prep}), the features (Section~\ref{sec:features}), the risk models (Section~\ref{sec:risk-models}), the risk levels (Section~\ref{sec:risk-levels}) and the CP-ABE design (Section~\ref{sec:cpabe-design}) and the evaluation design (Section~\ref{sec:eval-design}).
 
 \begin{figure}[!htbp]
 \centering
 % Source: figures/fig_overview.drawio (edit in draw.io, export as PDF with "Crop")
 \includegraphics[width=\textwidth]{figures/fig_overview.pdf}
-\caption[Overview of the methodology]{Overview of the methodology. (A) A machine learning model turns each login into a risk level. (B) The risk level is written into the CP-ABE session key, and each record tier's policy decides which levels may decrypt it. (C) The evaluation answers RQ1--RQ3.}
+\caption[Overview of the methodology]{Overview of the methodology. (A) A machine learning model turns each login into a risk level. (B) The risk level is written into the CP-ABE session key, and each record tier's policy decides which levels may decrypt it. (C) The planned evaluation addresses RQ1--RQ3.}
 \label{fig:methodology}
 \end{figure}
 
 \subsection{System and Threat Model}
 \label{sec:system-threat}
 
-Figure~\ref{fig:system-model} shows the five entities of the system. \textbf{Clinician users}, doctors and nurses with a role and a department, log in from a workstation, tablet or medical device. The \textbf{login service with risk engine} checks the credential, computes the login's features, scores it and assigns a risk level. The \textbf{key authority} holds the CP-ABE master key and issues a session key per admitted login. The \textbf{encrypted record store} serves ciphertexts and never sees a plaintext or a key, and the \textbf{IoMT device or client} fetches and decrypts them locally.
+Figure~\ref{fig:system-model} shows the four components of the system. \textbf{Clinician users}, doctors and nurses with a role and a department, log in through an \textbf{IoMT device or client}, such as a workstation, tablet or medical device, which fetches records and decrypts them locally. The \textbf{login service with risk engine} checks the credential, computes the login's features, scores it and assigns a risk level. The \textbf{key authority} holds the CP-ABE master key and issues session keys. The \textbf{encrypted record store} serves ciphertexts and never sees a plaintext or a key.
 
 \begin{figure}[!htbp]
 \centering
@@ -33,7 +33,7 @@ Figure~\ref{fig:system-model} shows the five entities of the system. \textbf{Cli
 \label{fig:system-model}
 \end{figure}
 
-\paragraph{Threat model and assumptions.} The attacker holds a valid clinician credential (stolen, phished or reused from another breach), logs in from their own network and device, and tries to decrypt patient records (Section~\ref{sec:problemstatement}). Out of scope are a compromised key authority, an insider using their own account in their usual context, side-channel and network-layer attacks, and denial of service (Section~\ref{sec:scope}). The key authority is trusted to keep the master key secret and to issue keys only with the attributes it receives, and the risk engine to compute the level honestly. Session keys last one session. The record store and the network, which only handle ciphertexts, are untrusted.
+\paragraph{Threat model and assumptions.} The attacker holds a valid clinician credential (stolen, phished or reused from another breach), logs in from their own network and device, and tries to decrypt patient records (Section~\ref{sec:problemstatement}). Out of scope are a compromised key authority, an insider using their own account in their usual context, side-channel and network-layer attacks, and denial of service (Section~\ref{sec:scope}). The key authority is trusted to keep the master key secret and to issue keys only with the attributes it receives, and the risk engine to compute the level honestly. Session keys are short-lived and are replaced whenever a login changes the user's attributes, such as the risk level. The record store and the network, which only handle ciphertexts, are untrusted.
 
 %=====================================================================
 \subsection{Research Design}
@@ -46,9 +46,9 @@ on the research question. For RQ1 it is a single login attempt; for RQ2 it is a 
 attempt to decrypt a record of a given tier; and for RQ3 it is a single cryptographic operation
 or a complete login. Users were sampled at user level with stratification
 (Section~\ref{sec:sampling}), so that every sampled user keeps their complete login history,
-and every random step used the seed 42. Each research question is answered by comparing the
+and every random step used the seed 42. Each research question is to be answered by comparing the
 proposed approach with fixed baselines on the same test data, with user-level bootstrap
-confidence intervals and paired significance tests.
+confidence intervals and paired significance tests (Section~\ref{sec:eval-design}).
 
 \section{Data Collection}
 \label{sec:data}
@@ -179,9 +179,9 @@ Two feature hierarchies are used: the IP address (country $\rightarrow$ ASN $\ri
 \end{equation}
 where $L_h$ is the number of levels in hierarchy $h$ and $n_u$ is the number of the user's earlier successful logins. The last term is the user prior: $p(u \mid \mathrm{attack})$ is uniform and adds only a constant, while $p(u \mid \mathrm{legit})$ is proportional to $n_u + 1$, so users with a longer history receive a lower risk.
 
-Global probabilities are estimated from the training logins and user probabilities from the user's earlier \emph{successful} logins, both with add-$\alpha$ smoothing. As in a deployed system, labels are not used, so a successful attack login can enter the history. Smoothing was implemented towards a uniform distribution (Laplace smoothing) and towards the global distribution. Under the uniform prior a short history makes any login look unusual; under the global prior a user without history scores close to neutral.
+Global probabilities are estimated from the training logins and user probabilities from the user's earlier \emph{successful} logins, both with add-$\beta$ smoothing. As in a deployed system, labels are not used, so a successful attack login can enter the history. Smoothing was implemented towards a uniform distribution (Laplace smoothing) and towards the global distribution. Under the uniform prior a short history makes any login look unusual; under the global prior a user without history scores close to neutral.
 
-The global variant was added because the Laplace variant ranked the validation account takeovers \emph{below} genuine logins. Fourteen combinations of smoothing type, smoothing strength $\alpha$ and user prior were scored on validation data, and none served both attack types, so two baselines were retained: \textbf{Freeman-Laplace} (uniform prior, $\alpha = 1$), with the highest validation PR-AUC, for the main RQ1 comparison, and \textbf{Freeman-global} (global prior, $\alpha = 0.1$), with the highest account-takeover ROC-AUC, for the account-takeover analysis. Both were chosen before any test result was seen. The original papers do not describe their smoothing in enough detail to confirm, so this is not claimed as an exact replication; its global statistics are fitted once on the training logins, and RTT, region and city are not used.
+The global variant was added because the uniform prior makes every user with a short history look unusual, which works against detecting account takeovers. Fourteen combinations of smoothing type, smoothing strength $\beta$ and user prior were scored on validation data, and none served both attack types, so two baselines were retained: \textbf{Freeman-Laplace} (uniform prior, $\beta = 1$), with the highest validation PR-AUC, for the main RQ1 comparison, and \textbf{Freeman-global} (global prior, $\beta = 0.1$), with the highest account-takeover ROC-AUC, for the account-takeover analysis. Both were chosen before any test result was seen. The original papers do not describe their smoothing in enough detail to confirm, so this is not claimed as an exact replication; its global statistics are fitted once on the training logins, and RTT, region and city are not used.
 
 \subsection{Candidate Models}
 \label{sec:candidates}
@@ -206,7 +206,7 @@ The Synthetic Minority Over-sampling Technique (SMOTE) was not used: a synthetic
 
 Hyper-parameters were tuned with Optuna~\cite{akiba2019optuna} and its tree-structured Parzen estimator (TPE) sampler~\cite{bergstra2011tpe}, seed 42, with 50 trials per model (20 for the slower random forest). Each trial was trained on the training set with validation PR-AUC as the objective. XGBoost and LightGBM stopped early once validation PR-AUC had not improved for 50 rounds, with at most 2,000 trees. The search spaces cover tree depth, learning rate, subsampling and the L1 and L2 penalties.
 
-The selection rule was fixed before tuning: the candidate with the highest validation PR-AUC is chosen, unless the runner-up is within 0.005, in which case the higher recall at 1\% false-positive rate decides, and then the faster inference. The account-takeover diagnostic on the validation users' full timeline was reported but not used for the choice, as it rests on only 29 positives. XGBoost was selected. In an ablation study, LightGBM was also retrained with the feature groups added one at a time to measure each group's contribution.
+The selection rule was fixed before tuning: the candidate with the highest validation PR-AUC is chosen, unless the runner-up is within 0.005, in which case the higher recall at 1\% false-positive rate decides, and then the faster inference. The account-takeover diagnostic on the validation users' full timeline was reported but not used for the choice, as it rests on only 29 positives. XGBoost was selected. An ablation study is planned in which LightGBM is retrained with the feature groups added one at a time to measure each group's contribution.
 
 %=====================================================================
 \section{Risk Level Assignment}
@@ -242,7 +242,7 @@ A login with score $s$ receives the level
 
 Setting the thresholds on genuine logins fixes the cost to legitimate users. By construction, 95\% of genuine validation logins keep RISKLOW and 1\% are rated RISKHIGH, whatever the mix of attacks. The $T_{\mathrm{HIGH}}$ quantile equals the 1\% false-positive operating threshold of the RQ1 evaluation.
 
-The percentiles were fixed before any result was seen. A descriptive sensitivity analysis recomputes the levels with $T_{\mathrm{LOW}}$ at the 90th, 95th and 97.5th and $T_{\mathrm{HIGH}}$ at the 99th and 99.5th percentiles.
+The percentiles were fixed before any result was seen. A descriptive sensitivity analysis is planned that recomputes the levels with $T_{\mathrm{LOW}}$ at the 90th, 95th and 97.5th and $T_{\mathrm{HIGH}}$ at the 99th and 99.5th percentiles.
 
 %=====================================================================
 \section{Risk-Adaptive CP-ABE Design}
@@ -297,17 +297,18 @@ Under these policies a RISKHIGH session opens nothing, a RISKMEDIUM session open
 
 The restricted tier is defined by a case-insensitive keyword rule built from the conditions and medications in this population, covering mental health, HIV and substance use, which commonly receive extra legal protection. A medication is also restricted when its recorded reason is a restricted diagnosis, since the prescription reveals it. Items that reveal no protected diagnosis on their own, such as tobacco use or opioid painkillers prescribed for pain, were left out.
 
-A deterministic rule assigns each patient to one of five departments: the first of oncology, nephrology, cardiology and pulmonology for which one of their conditions matches a keyword, or otherwise general medicine. The policies were verified by decrypting stored records with session keys for every combination of role, department, risk level and on-site status in a test matrix, and 500 randomly chosen records decrypted to exactly their original content.
+A deterministic rule assigns each patient to one of five departments: the first of oncology, nephrology, cardiology and pulmonology for which one of their conditions matches a keyword, or otherwise general medicine. The policies were verified by decrypting stored records with session keys for every combination of role, department, risk level and on-site status in a test matrix, and a random sample of 500 records is decrypted and compared with the original content.
 
 \subsection{Session Key Issuance}
 \label{sec:session-keys}
 
 A session key carries three or four attributes: the clinician's role (DOCTOR or NURSE) and department, which do not change between logins; the risk level of the current login from Equation~\eqref{eq:level}; and ONSITE, which stands for a login from the hospital network. The login data contain no hospital, so a login is treated as on site when its ASN is the most frequent ASN in the user's earlier logins:
 \begin{equation}
-\mathit{onsite}(i) = \mathbb{1}\!\left[\, \mathit{prevcount}_{\mathrm{ASN}}(i) = \max_{v}\, \big|\{ j < i : u_j = u_i,\ \mathit{asn}_j = v \}\big| \ >\ 0 \,\right],
+\mathit{onsite}(i) = \mathbb{1}\!\left[\, c_i(\mathit{asn}_i) = m_i \ \land\ m_i > 0 \,\right],
+\qquad m_i = \max_{v}\, c_i(v),
 \label{eq:onsite}
 \end{equation}
-so ties count as on site and a first login is never on site. ONSITE is added to the key only if the login is on site \emph{and} RISKLOW; a risky login from the usual network cannot open restricted records either.
+where $c_i(v) = |\{ j < i : u_j = u_i,\ \mathit{asn}_j = v \}|$ is the number of the user's earlier logins from ASN $v$. Ties count as on site, and a first login is never on site. ONSITE is added to the key only if the login is on site \emph{and} RISKLOW; a risky login from the usual network cannot open restricted records either.
 
 Unlike the single long-lived key of static CP-ABE, session keys are short-lived, and a new one is issued whenever the user's risk level changes, since an attribute cannot be removed from an issued key. Algorithm~\ref{alg:login} summarises the procedure.
 
@@ -339,8 +340,40 @@ Unlike the single long-lived key of static CP-ABE, session keys are short-lived,
 \end{algorithm}
 
 %=====================================================================
+\section{Evaluation Design}
+\label{sec:eval-design}
+
+Models, thresholds and policies are fixed on training and validation data, and the test set is scored once. All 95\% confidence intervals come from a user-level bootstrap with $B = 1{,}000$ resamples of users~\cite{efron1993bootstrap,field2007clustered}, because logins of the same user are not independent.
+
+\paragraph{RQ1.} The risk model and the Freeman et al.\ baseline are compared on PR-AUC, which suits imbalanced data~\cite{saito2015prc}, and ROC-AUC. Because a login service can challenge only a small share of genuine users, recall at a false-positive rate (FPR) of at most $\phi$ is also used:
+\begin{equation}
+\mathrm{Recall@FPR}_{\phi} = \max_{\tau} \big\{ \mathrm{TPR}(\tau) : \mathrm{FPR}(\tau) \le \phi \big\},
+\qquad \phi \in \{0.01,\ 0.05\},
+\label{eq:recall-fpr}
+\end{equation}
+where TPR and FPR are the true- and false-positive rates at the score threshold $\tau$. The difference between model and baseline is tested with a paired bootstrap on the same resamples and, as a secondary check, with the DeLong test for ROC-AUC~\cite{delong1988roc}.
+
+\paragraph{RQ2.} As the login data contain no clinicians, each test user is made a doctor with probability 0.40 and otherwise a nurse, in one of the five departments (seed 42). Three systems are compared on the same logins: \textbf{static CP-ABE} (the policies of Table~\ref{tab:tiers} without risk attributes), \textbf{login-only RBA} (a risk check at login that stops a challenged login and gives an admitted one static access, at the same genuine challenge rate as $T_{\mathrm{LOW}}$) and the proposed \textbf{risk-adaptive CP-ABE}. For tier $t$, let $\mathcal{E}_t^{c}$ be the logins of class $c$ whose credential opens $t$ under static CP-ABE, and $\mathit{open}_t(i)$ indicate whether the evaluated system lets login $i$ decrypt $t$. The attack block rate and the false challenge rate are
+\begin{equation}
+\begin{gathered}
+\mathrm{BR}_t^{c} = \frac{|\{ i \in \mathcal{E}_t^{c} : \mathit{open}_t(i) = 0 \}|}{|\mathcal{E}_t^{c}|}, \quad c \in \{\text{attack IP},\ \text{ATO}\},
+\\
+\mathrm{FCR}_t = \frac{|\{ i \in \mathcal{E}_t^{\mathrm{genuine}} : \mathit{open}_t(i) = 0 \}|}{|\mathcal{E}_t^{\mathrm{genuine}}|}.
+\end{gathered}
+\label{eq:blockrate}
+\end{equation}
+To study how far the protection holds as an attacker imitates more of the victim's login context (RO4), credential misuse is also simulated for 3,000 test users: an attacker logs in with the victim's credential from another user's network and device. At the easy level the country, ASN and device are all new to the victim, at the medium level only the ASN and device are new, and at the hard level only the device is new.
+
+\paragraph{RQ3.} Key generation, encryption and decryption are each run 5 times as warm-up and then 30 times, for the static and risk-adaptive versions of the three tier policies, and the median, mean and 95th percentile are reported. With $r$ the share of consecutive logins of a user whose risk level changes and $\bar{t}_{\mathrm{KeyGen}}$ the mean key generation time, the key reissue cost per 1,000 logins is
+\begin{equation}
+C_{\mathrm{reissue}} = 1{,}000 \cdot r \cdot \bar{t}_{\mathrm{KeyGen}}.
+\label{eq:reissue}
+\end{equation}
+The end-to-end time per login adds feature computation, scoring, level assignment, key generation and decryption. The cost is judged practical if the IoMT device performs no more than one CP-ABE decryption per record and the added time per login stays well below 100~ms, the limit below which a response is perceived as instantaneous~\cite{nielsen1993usability}.
+
+%=====================================================================
 \section{Chapter Summary}
 \label{sec:ch3-summary}
 
-The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and a rule fixed in advance selected XGBoost. Thresholds set on genuine validation logins map its scores to three risk levels. These levels enter short-lived CP-ABE session keys and, with role, department and on-site status, decide which tier of Synthea records a session can decrypt. Chapter~\ref{cha:_Conclusion} concludes the thesis and outlines the next stage of the research.
+The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and a rule fixed in advance selected XGBoost. Thresholds set on genuine validation logins map its scores to three risk levels. These levels enter short-lived CP-ABE session keys and, with role, department and on-site status, decide which tier of Synthea records a session can decrypt. The evaluation compares the approach with the Freeman et al.\ baseline, static CP-ABE and login-only RBA on detection, attack block rate, false challenge rate and computational cost. Chapter~\ref{cha:_Conclusion} concludes the thesis and outlines the next stage of the research.
 
