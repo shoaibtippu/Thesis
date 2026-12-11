@@ -17,8 +17,7 @@ are the nearest prior approaches.
 \section{Related Work} % (fold)
 \label{sec:section_21}
 
-The related work falls into six groups, ordered from the cryptographic foundations of the
-thesis to the machine learning methods it uses.
+The related work falls into six groups, ordered from the cryptographic foundations of the thesis to the machine learning methods it uses. The first group covers the foundations of attribute-based encryption, and the second covers access control and encryption schemes designed for the IoMT. The third group reviews CP-ABE schemes that take context or trust into account, which come closest to the idea of risk-dependent decryption. The fourth group covers authentication in the IoMT, and the fifth covers risk-adaptive access control and risk-based authentication. The last group reviews machine learning methods for security in the IoMT, including those that estimate the risk of a login. For each group, the review notes what the studies achieve and what they leave open for this thesis.
 
 \subsection{Attribute-Based Encryption Foundations}
 \label{sec:abe-foundations}
@@ -247,7 +246,7 @@ Table~\ref{tab:related-work} compares the sixteen works closest to this thesis w
 \section{Critical Analysis and Research Gaps}
 \label{sec:section_CriticalAnalysis}
 
-Table~\ref{tab:gap-analysis} maps the sixteen related works against six properties central to the approach proposed in this thesis. No existing work covers all six, and the table points to four gaps.
+Table~\ref{tab:gap-analysis} maps the sixteen related works against six properties central to the approach proposed in this thesis. The properties ask whether a work is based on ABE, whether it uses a dynamic risk attribute, whether it scores the risk of a login, whether this scoring is driven by machine learning, whether the risk is enforced in the cryptographic layer, and whether the work targets the medical domain. A work that has all six would let the risk of each login decide, inside the encryption, which patient records a key can open. No existing work covers all six, and the table points to four gaps, which are discussed below.
 
 \begin{table}[htbp]
 \centering
@@ -294,7 +293,7 @@ Saleem et al.~\cite{saleem2025ml}              & \xmark & \xmark & \cmark & \cma
 
 The research questions in Section~\ref{sec:researchquestions} and the objectives in Section~\ref{sec:objectives} follow from these gaps. The third gap motivates RQ1 and RO1, which compare a machine learning risk model with the statistical RBA baseline. The first, second and fourth gaps together motivate RQ2, which tests whether a risk level enforced inside CP-ABE stops misused credentials from decrypting sensitive records better than static CP-ABE and login-only RBA; RO2 designs the scheme, measures this protection and finds its limits. The cost concern in the fourth gap motivates RQ3 and RO3.
 
-Chapter~3 sets out the methodology used to address these gaps: the risk model, the CP-ABE integration design and the experimental evaluation protocol.
+Chapter~3 sets out the methodology used to address these gaps. It describes how the risk model is built from login data and compared with the statistical baseline, how its risk level is placed inside CP-ABE session keys, and how the integrated scheme is to be evaluated against static CP-ABE and login-only RBA. Each part of the methodology is linked to one research question, so the gaps identified here can be checked one by one. The same login data and the same test set are used for all comparisons, which keeps the results comparable across the three questions.
 
 \section{Chapter Summary}
 \label{sec:section_LitSum}

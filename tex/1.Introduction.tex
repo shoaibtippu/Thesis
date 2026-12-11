@@ -8,7 +8,7 @@ Stolen credentials are among the leading ways attackers enter organisations. In 
 
 \section{Background}
 \label{sec:background}
-The thesis draws on four topics: access to data in the IoMT, attribute-based encryption, authentication, and machine learning for security decisions, each introduced below.
+The thesis draws on four topics, each introduced below. The first is how clinicians and devices reach patient data in the IoMT, which shows where a stolen credential can be used. The second is attribute-based encryption, the cryptographic tool that controls who can decrypt a record. The third is authentication, including risk-based authentication, which decides whether a login is accepted. The fourth is machine learning for security decisions, which this thesis uses to estimate the risk of each login. The problem statement and the research questions later in this chapter build on all four topics.
 
 \subsection{Access to Data in the IoMT}
 \label{sec:iomt-access}
@@ -95,7 +95,7 @@ IoMT systems protect patient records with attribute-based encryption based on fi
 \section{Research Questions}
 \label{sec:researchquestions}
 
-Three research questions follow from the limitations in Section~\ref{sec:problemstatement}. The missing comparison with an established risk-based authentication baseline leads to RQ1, the gap between risk decisions and encryption leads to RQ2, and the unmeasured cost leads to RQ3:
+Three research questions follow from the limitations in Section~\ref{sec:problemstatement}, one for each limitation. The missing comparison with an established risk-based authentication baseline leads to RQ1, which asks whether a learned risk model detects credential misuse better than the statistical approach used in practice. The gap between risk decisions and encryption leads to RQ2, which asks whether placing the risk level inside the decryption key protects sensitive records better than current schemes. The unmeasured cost leads to RQ3, which asks whether this protection is affordable in resource-constrained IoMT settings. The research questions are:
 
 \begin{description}
     \item[RQ1:] By how much can a machine learning model trained on login-context and user-history features improve the detection of credential-misuse login attempts compared with the established statistical risk-based authentication approach, when both are evaluated on large-scale login data?
@@ -106,7 +106,7 @@ Three research questions follow from the limitations in Section~\ref{sec:problem
 \section{Objectives}
 \label{sec:objectives}
 
-Each research objective below answers the research question with the same number.
+The research objectives turn each research question into a concrete task that can be carried out and checked. Each objective below answers the research question with the same number. RO1 concerns the risk model and its comparison with the statistical baseline, RO2 concerns the design and evaluation of the risk-adaptive CP-ABE scheme, and RO3 concerns the computational cost of that scheme. Meeting all three objectives gives the evidence needed to answer the three research questions:
 
 \begin{description}
     \item[RO1:] To develop a machine learning model that estimates the risk of each login from its context and the user's login history, and to measure how far it improves the detection of credential misuse compared with the established statistical risk-based authentication approach on large-scale login data.
@@ -116,7 +116,7 @@ Each research objective below answers the research question with the same number
 
 \section{Research Contributions}
 \label{sec:contributions}
-The thesis makes three contributions:
+The contributions of this thesis follow from the research objectives and add to the work reviewed in Chapter~\ref{cha:_literature_review}. They cover the design of the scheme, the evaluation of the risk model and the evaluation of the integrated system, so each part of the approach can be reused or tested on its own. The first contribution is a design, while the second and third are empirical, since they compare the approach with established methods on the same data. The thesis makes three contributions:
 \begin{enumerate}
 \item A risk-adaptive CP-ABE design for the IoMT in which the right to decrypt depends on both the user's attributes and the assessed risk of the current login, enforced through a risk attribute in short-lived session keys and sensitivity-tiered access policies.
 \item A comparison of machine learning risk models with a statistical risk-based authentication baseline on large-scale login data, reported with confidence intervals, significance tests and feature-level explanations.

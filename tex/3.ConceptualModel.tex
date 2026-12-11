@@ -2,7 +2,7 @@
 \chapter{Proposed Methodology} % (fold)
 \label{cha:framework}
 
-This chapter sets out the risk-adaptive CP-ABE framework and how it was built, from the threat model and data through features, risk models and risk levels to the CP-ABE scheme.
+This chapter sets out the risk-adaptive CP-ABE framework and how it was built. It begins with the proposed model, the system and threat model and the research design. It then describes the two data sources and the preprocessing steps that turn the raw login data into clean, leakage-free training, validation and test sets. The following sections present the login features, the risk scoring models and the thresholds that map each risk score to a risk level. The CP-ABE design then shows how this risk level is placed in short-lived session keys and enforced through tiered access policies. The chapter ends with the evaluation design and a summary.
 
 %=====================================================================
 \section{Proposed Model}
@@ -79,7 +79,7 @@ No public dataset links logins to medical records, so the records for RQ2 were g
 \section{Preprocessing}
 \label{sec:prep}
 
-Preprocessing turned the raw login data into a clean, leakage-free dataset with training, validation and test sets (Figure~\ref{fig:prep-pipeline}).
+Preprocessing turned the raw login data into a clean, leakage-free dataset with training, validation and test sets (Figure~\ref{fig:prep-pipeline}). The raw file was first audited and converted to the Parquet format, which is faster to read and query than the original CSV file. The catch-all identifier was then removed, the remaining rows were cleaned, and every model input was checked against a leakage rule. Finally, the logins were split by user and by time. Each step is described below. All steps use fixed settings, and the random split uses the seed 42, so the same dataset can be rebuilt from the published file.
 
 \begin{figure}[!htbp]
 \centering
@@ -152,7 +152,7 @@ Each user's logins are processed once, in time order, and a login's features are
 \section{Risk Scoring Models}
 \label{sec:risk-models}
 
-A risk model gives each login a score, higher meaning a more likely attack. The statistical baseline comes first, followed by the five candidate models, the handling of class imbalance and model selection (Figure~\ref{fig:model-pipeline}).
+A risk model gives each login a score, higher meaning a more likely attack. The score is later turned into a risk level, so the quality of the model decides how well the scheme separates attackers from legitimate users. This section first describes the statistical baseline, the RBA model already used in practice, against which the learned models are compared. It then presents the five candidate models, how the small share of attack logins was handled, and how one final model was selected by a rule fixed before tuning (Figure~\ref{fig:model-pipeline}).
 
 \begin{figure}[!htbp]
 \centering
@@ -199,7 +199,7 @@ where $\ell$ is the logistic loss, $J$ the number of leaves of a tree and $w_j$ 
 
 Positive logins are a small minority, so a model that ignores them could still reach high accuracy. Models were instead tuned and compared on PR-AUC, which focuses on the positive class~\cite{saito2015prc}, and the positive class was given a larger weight in the loss. For XGBoost and LightGBM, the tuning chose between no weight, $w_{+} = \sqrt{N_{-}/N_{+}}$ and $w_{+} = N_{-}/N_{+}$, where $N_{-}$ and $N_{+}$ are the numbers of negative and positive training logins; logistic regression and random forest chose between their built-in class-weight options.
 
-The Synthetic Minority Over-sampling Technique (SMOTE) was not used: a synthetic login has no real history, so its novelty, familiarity and velocity features would describe no possible user.
+The Synthetic Minority Over-sampling Technique (SMOTE) was not used. SMOTE creates new positive examples by interpolating between existing ones, which suits independent records but not logins that depend on a user's history. A synthetic login has no real history, so its novelty, familiarity and velocity features would describe no possible user. Training on such points could teach the model patterns that never occur in real logins. Class weights change only how much each real login counts in the loss, so they address the imbalance without creating artificial data.
 
 Hyper-parameters were tuned with Optuna~\cite{akiba2019optuna} and its tree-structured Parzen estimator (TPE) sampler~\cite{bergstra2011tpe}, seed 42, with 50 trials per model (20 for the slower random forest). Each trial was trained on the training set with validation PR-AUC as the objective. XGBoost and LightGBM stopped early once validation PR-AUC had not improved for 50 rounds, with at most 2,000 trees. The search spaces cover tree depth, learning rate, subsampling and the L1 and L2 penalties.
 
@@ -209,7 +209,7 @@ The selection rule was fixed before tuning: the candidate with the highest valid
 \section{Risk Level Assessment}
 \label{sec:risk-levels}
 
-The risk level is the coarse form of the score that goes into the session key. Three levels suffice for graded access in CP-ABE: full access, routine data only, and no access (Figure~\ref{fig:risk-bands}).
+The risk level is the coarse form of the score that goes into the session key. Numerical comparisons in CP-ABE policies are possible but make keys and ciphertexts larger, so the continuous score is reduced to a small set of named attributes that a policy can test directly. Three levels suffice for graded access in CP-ABE: full access, routine data only, and no access (Figure~\ref{fig:risk-bands}). RISKLOW opens every tier the user's role allows, with restricted records also requiring ONSITE. RISKMEDIUM opens routine data only, and RISKHIGH opens nothing until the user re-authenticates.
 
 \begin{figure}[!htbp]
 \centering
@@ -239,7 +239,7 @@ A login with score $s$ receives the level
 
 Setting the thresholds on genuine logins fixes the cost to legitimate users. By construction, 95\% of genuine validation logins keep RISKLOW and 1\% are rated RISKHIGH, whatever the mix of attacks. The $T_{\mathrm{HIGH}}$ quantile equals the 1\% false-positive operating threshold of the RQ1 evaluation.
 
-The percentiles were fixed before any result was seen. A descriptive sensitivity analysis is planned that recomputes the levels with $T_{\mathrm{LOW}}$ at the 90th, 95th and 97.5th and $T_{\mathrm{HIGH}}$ at the 99th and 99.5th percentiles.
+The percentiles were fixed before any result was seen, so they could not be tuned to make the test results look better. Other choices would shift the balance between blocking attackers and challenging clinicians: a lower $T_{\mathrm{LOW}}$ blocks more attacks but challenges more legitimate users, and a higher one does the opposite. A descriptive sensitivity analysis is planned that recomputes the levels with $T_{\mathrm{LOW}}$ at the 90th, 95th and 97.5th and $T_{\mathrm{HIGH}}$ at the 99th and 99.5th percentiles. It will show how the access results change under stricter or looser thresholds, while the main evaluation keeps the 95th and 99th percentiles.
 
 %=====================================================================
 \section{Risk-Adaptive CP-ABE Design}
@@ -312,7 +312,7 @@ A session key carries three or four attributes: the clinician's role (DOCTOR or 
 \end{equation}
 where $c_i(v) = |\{ j < i : u_j = u_i,\ \mathit{asn}_j = v \}|$ is the number of the user's earlier logins from ASN $v$. Ties count as on site, and a first login is never on site. ONSITE is added to the key only if the login is on site \emph{and} RISKLOW; a risky login from the usual network cannot open restricted records either.
 
-Unlike the single long-lived key of static CP-ABE, session keys are short-lived, and a new one is issued whenever the user's risk level changes, since an attribute cannot be removed from an issued key. Algorithm~\ref{alg:login} summarises the procedure.
+Unlike the single long-lived key of static CP-ABE, session keys are short-lived, and a new one is issued whenever the user's risk level changes, since an attribute cannot be removed from an issued key. If a long-lived key carried RISKLOW, it would keep opening sensitive records even after the user's later logins became risky. Short-lived keys avoid this problem, because each key reflects the risk of a recent login. The price is an extra key generation each time the attributes change, which is measured in the evaluation (Section~\ref{sec:eval-design}). Algorithm~\ref{alg:login} summarises the procedure.
 
 \begin{algorithm}[H]
 \caption{Login, risk scoring and session key issuance}
