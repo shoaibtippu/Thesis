@@ -206,7 +206,7 @@ Hyper-parameters were tuned with Optuna~\cite{akiba2019optuna} and its tree-stru
 The selection rule was fixed before tuning: the candidate with the highest validation PR-AUC is chosen, unless the runner-up is within 0.005, in which case the higher recall at 1\% false-positive rate decides, and then the faster inference. The account-takeover diagnostic on the validation users' full timeline was reported but not used for the choice, as it rests on only 29 positives. XGBoost was selected. An ablation study is planned in which LightGBM is retrained with the feature groups added one at a time to measure each group's contribution.
 
 %=====================================================================
-\section{Risk Level Assignment}
+\section{Risk Level Assessment}
 \label{sec:risk-levels}
 
 The risk level is the coarse form of the score that goes into the session key. Three levels suffice for graded access in CP-ABE: full access, routine data only, and no access (Figure~\ref{fig:risk-bands}).
@@ -245,7 +245,7 @@ The percentiles were fixed before any result was seen. A descriptive sensitivity
 \section{Risk-Adaptive CP-ABE Design}
 \label{sec:cpabe-design}
 
-The design combines an encryption scheme, record tiers with their access policies, and a procedure for issuing session keys.
+This section describes how the risk level from Section~\ref{sec:risk-levels} is enforced at the encryption layer. The design has four parts. The first is the encryption scheme: patient records are encrypted with CP-ABE combined with symmetric encryption, so that a record can be decrypted only by a key whose attributes satisfy its policy. The second is a set of record tiers that group patient data by sensitivity. The third is an access policy for each tier, which states the role, department, risk level and location a key must carry to open that tier. The fourth is the procedure that issues a short-lived session key after each login, with the login's risk level as one of its attributes. Together, these parts make the right to decrypt depend on the risk of the current login as well as on the user's role.
 
 \subsection{CP-ABE Scheme and Hybrid Encryption}
 \label{sec:cpabe-scheme}
@@ -261,10 +261,17 @@ k = \mathrm{SHA\text{-}256}(\kappa)_{[0,16)}, \quad
 \end{equation}
 A random group element $\kappa$ is encrypted with CP-ABE, and its SHA-256 hash, truncated to 16 bytes, becomes the symmetric key $k$. $\mathrm{AE}_k$ applies AES-128 in cipher block chaining (CBC) mode with a random initialisation vector and PKCS\#7 padding, then appends an HMAC-SHA256 tag over the whole ciphertext (encrypt-then-MAC). Decryption recovers $\kappa$ with CP-ABE, checks the tag and only then decrypts the record. The device needs no server decision: if the key's attributes do not satisfy the policy, $\kappa$ cannot be recovered and the user is asked to re-authenticate. The pairing group is SS512, a symmetric pairing with a 512-bit base field.
 
-\subsection{Record Tiers and Access Policies}
+\subsection{Record Tiers}
 \label{sec:tiers}
 
-Because patient data differ in sensitivity, records were divided into three tiers. A record is the set of items from one patient encounter in one tier, stored as JSON. Table~\ref{tab:tiers} gives each tier's source, an example and its access policy.
+A record tier is a group of patient data with the same sensitivity. Not all medical data carry the same risk if they are exposed: a heart-rate reading reveals much less than a mental health diagnosis. The records were therefore divided into three tiers that can be protected at different levels. The routine tier holds vital signs, such as heart rate, blood pressure and body weight, from the Synthea observations. The sensitive tier holds diagnoses and prescriptions from the Synthea conditions and medications. The restricted tier holds the conditions and medications that concern mental health, HIV and substance use, which commonly receive extra legal protection.
+
+The tiers were built in three steps. First, each item from the Synthea files was assigned to a tier by its source file and, for conditions and medications, by a case-insensitive keyword rule built from the conditions and medications in this population. A medication is also restricted when its recorded reason is a restricted diagnosis, since the prescription reveals it. Items that reveal no protected diagnosis on their own, such as tobacco use or opioid painkillers prescribed for pain, were left out of the restricted keyword rule. Second, the items of one patient encounter in one tier were grouped into a single record and stored as JSON. Third, each patient was assigned to one of five departments by a deterministic rule: the first of oncology, nephrology, cardiology and pulmonology for which one of their conditions matches a keyword, or otherwise general medicine. The patient's department is later used in the access policy of each of their records.
+
+\subsection{Access Policies}
+\label{sec:policies}
+
+An access policy is a Boolean rule over attributes that is attached to a ciphertext when it is encrypted. A key can decrypt the record only if its attributes satisfy the rule, so the policy decides who can read the record without any server decision at the time of access. In this thesis each tier has one policy, built from four kinds of attribute: the clinician's role (DOCTOR or NURSE), the patient's department, the risk level of the login (RISKLOW, RISKMEDIUM or RISKHIGH) and, for the restricted tier, ONSITE. Table~\ref{tab:tiers} gives each tier's source, an example and its access policy.
 
 \begin{table}[!htbp]
 \centering
@@ -282,7 +289,7 @@ Restricted & \texttt{conditions.csv} and \texttt{medications.csv} matching the r
 \end{tabular}
 \end{table}
 
-Under these policies a RISKHIGH session opens nothing, a RISKMEDIUM session opens routine data only, and sensitive data need RISKLOW. Restricted data also require the doctor to be on site, and nurses can open routine records only. Figure~\ref{fig:access-matrix} shows the resulting access for a doctor's session key.
+Each record was encrypted under the policy of its tier, with DEPT replaced by the patient's department, using the hybrid encryption of Equation~\eqref{eq:hybrid}. Under these policies a RISKHIGH session opens nothing, a RISKMEDIUM session opens routine data only, and sensitive data need RISKLOW. Restricted data also require the doctor to be on site, and nurses can open routine records only. Figure~\ref{fig:access-matrix} shows the resulting access for a doctor's session key.
 
 \begin{figure}[!htbp]
 \centering
@@ -292,9 +299,7 @@ Under these policies a RISKHIGH session opens nothing, a RISKMEDIUM session open
 \label{fig:access-matrix}
 \end{figure}
 
-The restricted tier is defined by a case-insensitive keyword rule built from the conditions and medications in this population, covering mental health, HIV and substance use, which commonly receive extra legal protection. A medication is also restricted when its recorded reason is a restricted diagnosis, since the prescription reveals it. Items that reveal no protected diagnosis on their own, such as tobacco use or opioid painkillers prescribed for pain, were left out.
-
-A deterministic rule assigns each patient to one of five departments: the first of oncology, nephrology, cardiology and pulmonology for which one of their conditions matches a keyword, or otherwise general medicine. The policies were verified by decrypting stored records with session keys for every combination of role, department, risk level and on-site status in a test matrix, and a random sample of 500 records is decrypted and compared with the original content.
+The policies were verified by decrypting stored records with session keys for every combination of role, department, risk level and on-site status in a test matrix, and a random sample of 500 records is decrypted and compared with the original content.
 
 \subsection{Session Key Issuance}
 \label{sec:session-keys}
@@ -336,13 +341,15 @@ Unlike the single long-lived key of static CP-ABE, session keys are short-lived,
 \end{algorithmic}
 \end{algorithm}
 
+Algorithm~\ref{alg:login} runs once for every login. Lines 1--3 check the credential, and an invalid credential is rejected as in any login system. For a valid credential, line 4 computes the login's features from the user's earlier logins, line 5 scores the login with the risk model, and line 6 maps the score to a risk level with the two thresholds of Equation~\eqref{eq:level}. Lines 7--10 build the attribute set of the session key: the user's role and department, the risk level and, only for an on-site login at RISKLOW, the ONSITE attribute. Lines 11--13 ask the key authority for a new key only when this set differs from the attributes of the user's current key, so a user whose risk level stays the same keeps their key and adds no reissue cost. Lines 14--16 ask a high-risk user to re-authenticate with an additional factor, and line 17 returns the session key. A RISKHIGH key satisfies none of the tier policies, so it cannot decrypt any record.
+
 %=====================================================================
 \section{Evaluation Design}
 \label{sec:eval-design}
 
-Models, thresholds and policies are fixed on training and validation data, and the test set is scored once. All 95\% confidence intervals come from a user-level bootstrap with $B = 1{,}000$ resamples of users~\cite{efron1993bootstrap,field2007clustered}, because logins of the same user are not independent.
+The evaluation has three parts, one for each research question. Models, thresholds and policies are fixed on training and validation data, and the test set is scored once. All 95\% confidence intervals come from a user-level bootstrap with $B = 1{,}000$ resamples of users~\cite{efron1993bootstrap,field2007clustered}, because logins of the same user are not independent.
 
-\paragraph{RQ1.} The risk model and the Freeman et al.\ baseline are compared on PR-AUC, which suits imbalanced data~\cite{saito2015prc}, and ROC-AUC. Because a login service can challenge only a small share of genuine users, recall at a false-positive rate (FPR) of at most $\phi$ is also used:
+The first part measures detection performance. The risk model and the statistical baseline (Section~\ref{sec:freeman}) are compared on PR-AUC, which suits imbalanced data~\cite{saito2015prc}, and ROC-AUC. Because a login service can challenge only a small share of genuine users, recall at a false-positive rate (FPR) of at most $\phi$ is also used:
 \begin{equation}
 \mathrm{Recall@FPR}_{\phi} = \max_{\tau} \big\{ \mathrm{TPR}(\tau) : \mathrm{FPR}(\tau) \le \phi \big\},
 \qquad \phi \in \{0.01,\ 0.05\},
@@ -350,7 +357,7 @@ Models, thresholds and policies are fixed on training and validation data, and t
 \end{equation}
 where TPR and FPR are the true- and false-positive rates at the score threshold $\tau$. The difference between model and baseline is tested with a paired bootstrap on the same resamples and, as a secondary check, with the DeLong test for ROC-AUC~\cite{delong1988roc}.
 
-\paragraph{RQ2.} As the login data contain no clinicians, each test user is made a doctor with probability 0.40 and otherwise a nurse, in one of the five departments (seed 42). Three systems are compared on the same logins: static CP-ABE (the policies of Table~\ref{tab:tiers} without risk attributes), login-only RBA (a risk check at login that stops a challenged login and gives an admitted one static access, at the same genuine challenge rate as $T_{\mathrm{LOW}}$) and the proposed risk-adaptive CP-ABE. For tier $t$, let $\mathcal{E}_t^{c}$ be the logins of class $c$ whose credential opens $t$ under static CP-ABE, and $\mathit{open}_t(i)$ indicate whether the evaluated system lets login $i$ decrypt $t$. The attack block rate and the false challenge rate are
+The second part measures how well patient records are protected. As the login data contain no clinicians, each test user is made a doctor with probability 0.40 and otherwise a nurse, in one of the five departments (seed 42). Three systems are compared on the same logins: static CP-ABE (the policies of Table~\ref{tab:tiers} without risk attributes), login-only RBA (a risk check at login that stops a challenged login and gives an admitted one static access, at the same genuine challenge rate as $T_{\mathrm{LOW}}$) and the proposed risk-adaptive CP-ABE. For tier $t$, let $\mathcal{E}_t^{c}$ be the logins of class $c$ whose credential opens $t$ under static CP-ABE, and $\mathit{open}_t(i)$ indicate whether the evaluated system lets login $i$ decrypt $t$. The attack block rate and the false challenge rate are
 \begin{equation}
 \begin{gathered}
 \mathrm{BR}_t^{c} = \frac{|\{ i \in \mathcal{E}_t^{c} : \mathit{open}_t(i) = 0 \}|}{|\mathcal{E}_t^{c}|}, \quad c \in \{\text{attack IP},\ \text{ATO}\},
@@ -359,9 +366,9 @@ where TPR and FPR are the true- and false-positive rates at the score threshold 
 \end{gathered}
 \label{eq:blockrate}
 \end{equation}
-To study how far the protection holds as an attacker imitates more of the victim's login context (RO2), credential misuse is also simulated for 3,000 test users: an attacker logs in with the victim's credential from another user's network and device. At the easy level the country, ASN and device are all new to the victim, at the medium level only the ASN and device are new, and at the hard level only the device is new.
+To study how far the protection holds as an attacker imitates more of the victim's login context, credential misuse is also simulated for 3,000 test users: an attacker logs in with the victim's credential from another user's network and device. At the easy level the country, ASN and device are all new to the victim, at the medium level only the ASN and device are new, and at the hard level only the device is new.
 
-\paragraph{RQ3.} Key generation, encryption and decryption are each run 5 times as warm-up and then 30 times, for the static and risk-adaptive versions of the three tier policies, and the median, mean and 95th percentile are reported. With $r$ the share of consecutive logins of a user whose risk level changes and $\bar{t}_{\mathrm{KeyGen}}$ the mean key generation time, the key reissue cost per 1,000 logins is
+The third part measures the computational cost. Key generation, encryption and decryption are each run 5 times as warm-up and then 30 times, for the static and risk-adaptive versions of the three tier policies, and the median, mean and 95th percentile are reported. With $r$ the share of consecutive logins of a user whose risk level changes and $\bar{t}_{\mathrm{KeyGen}}$ the mean key generation time, the key reissue cost per 1,000 logins is
 \begin{equation}
 C_{\mathrm{reissue}} = 1{,}000 \cdot r \cdot \bar{t}_{\mathrm{KeyGen}}.
 \label{eq:reissue}
@@ -372,5 +379,5 @@ The end-to-end time per login adds feature computation, scoring, level assignmen
 \section{Chapter Summary}
 \label{sec:ch3-summary}
 
-The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and a rule fixed in advance selected XGBoost. Thresholds set on genuine validation logins map its scores to three risk levels. These levels enter short-lived CP-ABE session keys and, with role, department and on-site status, decide which tier of Synthea records a session can decrypt. The evaluation compares the approach with the Freeman et al.\ baseline, static CP-ABE and login-only RBA on detection, attack block rate, false challenge rate and computational cost. Chapter~\ref{cha:_Conclusion} concludes the thesis and outlines the next stage of the research.
+The login data were sampled by user, cleaned, turned into 37 leakage-free features and split by user and time. Five candidate models were tuned with Optuna and compared with two variants of the Freeman et al.\ baseline, and a rule fixed in advance selected XGBoost. Thresholds set on genuine validation logins map its scores to three risk levels. These levels enter short-lived CP-ABE session keys and, with role, department and on-site status, decide which tier of Synthea records a session can decrypt. The evaluation compares the approach with the Freeman et al.\ baseline, static CP-ABE and login-only RBA on detection, attack block rate, false challenge rate and computational cost. Chapter~\ref{cha:_Conclusion} concludes the thesis and outlines future research directions.
 

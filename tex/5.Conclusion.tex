@@ -1,8 +1,8 @@
 %!TEX root = ../thesis-1 Mids.tex
-\chapter{Conclusion}
+\chapter{Conclusion and Future Directions}
 \label{cha:_Conclusion}
 
-This chapter concludes the thesis. Section~\ref{sec:conclusion} summarises the problem, the proposed approach and how it addresses the research questions and objectives, and Section~\ref{sec:future-work} sets out the next stage of the research.
+This chapter concludes the thesis. Section~\ref{sec:conclusion} summarises the problem, the proposed approach and how it addresses the research questions and objectives, and Section~\ref{sec:future-work} outlines future research directions.
 
 %==========================================================================
 \section{Conclusion}
@@ -17,15 +17,17 @@ The methodology is designed so that each research question can be answered by a 
 \paragraph{Contributions.} The thesis aims at the three contributions set out in Section~\ref{sec:contributions}. The first is a risk-adaptive CP-ABE design for the IoMT in which the right to decrypt depends on both the user's attributes and the assessed risk of the current login, enforced through a risk attribute in short-lived session keys and sensitivity-tiered access policies. The second is a comparison of machine learning risk models with the statistical RBA model of Freeman et al.\ on large-scale login data, reported with confidence intervals, significance tests and feature-level explanations. The third is an evaluation of the integrated system against attack logins and simulated credential misuse of increasing difficulty, comparing its attack block rate and false challenge rate with static CP-ABE and login-only risk-based authentication, and measuring its cryptographic overhead, including session-key reissue, relative to static CP-ABE. Together, they test whether moving the risk decision from the login into the decryption key is a practical way to limit what a stolen credential can read.
 
 %==========================================================================
-\section{Future Work}
+\section{Future Directions}
 \label{sec:future-work}
 
-The next stage of the research completes the evaluation and addresses the limitations stated in Section~\ref{sec:scope}.
+The immediate next step is to run the full evaluation on the held-out test data and report the results for each research question, together with the threats to their validity. Beyond this, the limitations stated in Section~\ref{sec:scope} point to several directions for future research.
 
-\paragraph{Evaluation of the research questions.} The full evaluation will be run on the held-out test data and reported for each research question: detection performance against the Freeman et al.\ baseline for RQ1, attack block rates and false challenge rates against static CP-ABE and login-only RBA for RQ2, and the computational cost of the scheme for RQ3, together with the threats to the validity of these results.
+The first direction is a risk score that also catches careful misuse. An attacker who reproduces the legitimate user's login context, such as their country, network and device, may still receive a low-risk key. Combining the supervised model with a per-user anomaly score, which learns each user's own normal behaviour, could make the risk level more sensitive to such attackers and to account takeovers, which are rare in the training data.
 
-\paragraph{A risk score that covers careful misuse.} An attacker who reproduces the legitimate user's login context may still receive a low-risk key. Combining a supervised model with a per-user anomaly score is a natural way to make the risk level more sensitive to careful misuse and to account takeovers.
+The second direction is testing with real healthcare data. The login data in this thesis are synthesised from a general online service, and the patient records, departments and clinician roles are synthetic or simulated. Future work should train and evaluate the approach on login data from a healthcare provider, integrate it with an operational electronic health record system, and study with clinicians how often the false challenges disturb their work.
 
-\paragraph{Real data and clinical deployment.} The login data are synthesised from a general online service, confirmed account takeovers are rare, and the patient records, departments and clinician roles are synthetic or simulated. The approach should later be tested on real login data from a healthcare provider, integrated with an operational health record system and studied with clinicians who face the false challenges.
+The third direction is evaluation on IoMT hardware. Computational costs in this thesis are measured on a laptop. Measuring key generation and decryption on representative IoMT devices, gateways and mobile clinical tablets would show whether the cost stays practical on resource-constrained hardware, and whether lighter pairing groups or outsourced decryption are needed.
 
-\paragraph{IoMT hardware and continuous risk.} Computational costs are measured on a laptop, so decryption should also be measured on representative IoMT devices and gateways. Risk is assessed at login only; reassessing it during a session, with a new key when the risk rises, would extend the protection beyond the initial login.
+The fourth direction is continuous risk assessment. Risk is assessed only at login, so a change in behaviour later in a session does not affect the session key. Reassessing the risk during the session, and issuing a new key with a lower level when the risk rises, would extend the protection beyond the initial login.
+
+The fifth direction is a stronger trust model for the key authority. This thesis assumes a single trusted key authority. Distributing key generation across several authorities, as in decentralised or multi-authority CP-ABE, would remove this single point of trust and suit healthcare networks in which several hospitals share patient data.
