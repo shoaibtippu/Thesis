@@ -359,7 +359,7 @@ where TPR and FPR are the true- and false-positive rates at the score threshold 
 \end{gathered}
 \label{eq:blockrate}
 \end{equation}
-To study how far the protection holds as an attacker imitates more of the victim's login context (RO4), credential misuse is also simulated for 3,000 test users: an attacker logs in with the victim's credential from another user's network and device. At the easy level the country, ASN and device are all new to the victim, at the medium level only the ASN and device are new, and at the hard level only the device is new.
+To study how far the protection holds as an attacker imitates more of the victim's login context (RO2), credential misuse is also simulated for 3,000 test users: an attacker logs in with the victim's credential from another user's network and device. At the easy level the country, ASN and device are all new to the victim, at the medium level only the ASN and device are new, and at the hard level only the device is new.
 
 \paragraph{RQ3.} Key generation, encryption and decryption are each run 5 times as warm-up and then 30 times, for the static and risk-adaptive versions of the three tier policies, and the median, mean and 95th percentile are reported. With $r$ the share of consecutive logins of a user whose risk level changes and $\bar{t}_{\mathrm{KeyGen}}$ the mean key generation time, the key reissue cost per 1,000 logins is
 \begin{equation}
