@@ -8,7 +8,7 @@ Stolen credentials are among the leading ways attackers enter organisations. In 
 
 \section{Background}
 \label{sec:background}
-The thesis draws on four topics, each introduced below. The first is how clinicians and devices reach patient data in the IoMT, which shows where a stolen credential can be used. The second is attribute-based encryption, the cryptographic tool that controls who can decrypt a record. The third is authentication, including risk-based authentication, which decides whether a login is accepted. The fourth is machine learning for security decisions, which this thesis uses to estimate the risk of each login. The problem statement and the research questions later in this chapter build on all four topics.
+The thesis draws on four topics, each introduced below. The first is how clinicians and devices reach patient data in the IoMT, which shows where a stolen credential can be used. The second and third are attribute-based encryption, the cryptographic tool that controls who can decrypt a record, and authentication, including risk-based authentication, which decides whether a login is accepted. The last is machine learning for security decisions, which this thesis uses to estimate the risk of each login. The problem statement and the research questions later in this chapter build on all four topics.
 
 \subsection{Access to Data in the IoMT}
 \label{sec:iomt-access}
@@ -85,7 +85,7 @@ Patient diagnoses, medication histories and mental health records exposed throug
 
 Embedding a login risk level as an attribute in a CP-ABE session key makes the encryption layer risk-aware. A low-risk session receives a key that can decrypt sensitive medical records; a high-risk session receives a restricted key that cannot, even though the credential is cryptographically valid. Because the protection sits on the encrypted data, an attacker with a stolen credential can bypass it only by also reproducing the legitimate user's login context, so it also matters how far the protection holds as an attacker copies more of that context.
 
-Such a scheme is only as useful as its risk estimate and its cost allow. A learned risk model is worth adopting if it detects credential misuse better than the statistical risk-based authentication approach already used in practice, when both are tested on the same large-scale login data. IoMT gateways and clinical devices also have limited computing power, so the extra cost of reissuing session keys whenever the risk level changes has to stay small. This thesis proposes, implements and evaluates such a system against these requirements.
+The usefulness of such a scheme depends on its risk estimate and its cost. A learned risk model is worth adopting if it detects credential misuse better than the statistical risk-based authentication approach already used in practice, when both are tested on the same large-scale login data. IoMT gateways and clinical devices also have limited computing power, so the extra cost of reissuing session keys whenever the risk level changes has to stay small. This thesis proposes, implements and evaluates such a system against these requirements.
 
 \section{Problem Statement}
 \label{sec:problemstatement}
@@ -140,12 +140,12 @@ not covered.
 The study has six limitations. First, the login dataset comes from a general online service
 rather than a hospital, because no public dataset of clinician logins to IoMT platforms is
 available. Second, most attack labels in this dataset come from known attack IP addresses, and
-genuine account takeovers are rare, which limits how firmly conclusions about real account
+real account takeovers are rare, which limits how firmly conclusions about real account
 takeovers can be drawn. Third, risk is assessed at login only, so a change in behaviour later in
 a session does not affect the session key until it is reissued. Fourth, an attacker who
 reproduces the legitimate user's login context, such as their location and network, may still
 receive a low-risk key. Fifth, credential misuse, clinician roles, departments and on-site
-status are simulated rather than observed in a live clinical system. Sixth, computational costs
+status are simulated and were not observed in a live clinical system. Sixth, computational costs
 were measured on a laptop, and would be higher on resource-constrained IoMT hardware.
 
 \section{Research Methodology}
