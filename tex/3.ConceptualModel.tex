@@ -10,7 +10,7 @@ This chapter sets out the risk-adaptive CP-ABE framework and how it was built, f
 
 In the proposed framework, the right to decrypt a patient record depends on the user's attributes and on the assessed risk of the current login. A machine learning model scores each login from its context and the user's history, and the score is mapped to one of three risk levels (RISKLOW, RISKMEDIUM, RISKHIGH) that is written as an attribute into a short-lived CP-ABE session key. Records are encrypted under policies that require a suitable risk level, so a credential used from an unusual context yields a key that cannot decrypt sensitive data.
 
-Figure~\ref{fig:methodology} gives an overview of the methodology in three parts. In the risk assessment part (A), synthesised login data are sampled, cleaned and split, each login is described by 37 features, and a machine learning risk model, selected against the Freeman et al.\ baseline, scores it; the score is then cut into a Low, Medium or High risk level. In the access control part (B), synthetic patient records are divided into three sensitivity tiers, each encrypted under a CP-ABE policy that requires a suitable risk level, and the risk level of the current login is written into the session key next to the clinician's role and department. The evaluation part (C) is designed to answer the three research questions: how well the risk model detects attacks (RQ1), how many misused credentials the scheme stops and how many legitimate users it challenges (RQ2), and what it costs (RQ3). The rest of the chapter details the research design (Section~\ref{sec:research-design}) and then each step: the data (Sections~\ref{sec:data} and~\ref{sec:prep}), the features (Section~\ref{sec:features}), the risk models (Section~\ref{sec:risk-models}), the risk levels (Section~\ref{sec:risk-levels}) and the CP-ABE design (Section~\ref{sec:cpabe-design}) and the evaluation design (Section~\ref{sec:eval-design}).
+Figure~\ref{fig:methodology} gives an overview of the methodology in three parts. In the risk assessment part (A), synthesised login data are cleaned and split, each login is described by 37 features, and a machine learning risk model, selected against the Freeman et al.\ baseline, scores it; the score is then cut into a Low, Medium or High risk level. In the access control part (B), synthetic patient records are divided into three sensitivity tiers, each encrypted under a CP-ABE policy that requires a suitable risk level, and the risk level of the current login is written into the session key next to the clinician's role and department. The evaluation part (C) is designed to answer the three research questions: how well the risk model detects attacks (RQ1), how many misused credentials the scheme stops and how many legitimate users it challenges (RQ2), and what it costs (RQ3). The rest of the chapter details the research design (Section~\ref{sec:research-design}) and then each step: the data (Sections~\ref{sec:data} and~\ref{sec:prep}), the features (Section~\ref{sec:features}), the risk models (Section~\ref{sec:risk-models}), the risk levels (Section~\ref{sec:risk-levels}) and the CP-ABE design (Section~\ref{sec:cpabe-design}) and the evaluation design (Section~\ref{sec:eval-design}).
 
 \begin{figure}[!htbp]
 \centering
@@ -44,9 +44,8 @@ follows a quantitative, experimental design based on secondary data: a public lo
 synthetic patient records, so no human participants were involved. The unit of analysis depends
 on the research question. For RQ1 it is a single login attempt; for RQ2 it is a session's
 attempt to decrypt a record of a given tier; and for RQ3 it is a single cryptographic operation
-or a complete login. Users were sampled at user level with stratification
-(Section~\ref{sec:sampling}), so that every sampled user keeps their complete login history,
-and every random step used the seed 42. Each research question is to be answered by comparing the
+or a complete login. All real users are used with their complete login histories
+(Section~\ref{sec:sampling}), and every random step used the seed 42. Each research question is to be answered by comparing the
 proposed approach with fixed baselines on the same test data, with user-level bootstrap
 confidence intervals and paired significance tests (Section~\ref{sec:eval-design}).
 
@@ -80,7 +79,7 @@ No public dataset links logins to medical records, so the records for RQ2 were g
 \section{Preprocessing}
 \label{sec:prep}
 
-Preprocessing turned the raw login data into a clean, leakage-free sample with training, validation and test sets (Figure~\ref{fig:prep-pipeline}).
+Preprocessing turned the raw login data into a clean, leakage-free dataset with training, validation and test sets (Figure~\ref{fig:prep-pipeline}).
 
 \begin{figure}[!htbp]
 \centering
@@ -95,14 +94,12 @@ Preprocessing turned the raw login data into a clean, leakage-free sample with t
 
 The 8.5\,GB CSV file was converted once to Parquet with streamed processing, and an audit counted rows, users, duplicates, missing values and labels. As a result, the label of Equation~\eqref{eq:label} was fixed before any model was trained, and RTT was excluded from all features: it is missing for 95.92\% of the logins and was generated from the login outcome.
 
-\subsection{User-Level Sampling}
+\subsection{Exclusion of the Catch-All Identifier}
 \label{sec:sampling}
-
-Per-user history features cannot be computed for the full dataset on a laptop, so whole users, rather than single rows, were sampled, keeping each sampled user's complete login history.
 
 One user ID accounts for 14,025,899 logins (44.9\% of all rows), more than half of all attack-IP logins and no ATO login. It is most likely a catch-all identifier for attempts on non-existent usernames; removing it raises the login success rate from 40.11\% to 72.73\%. Users with more than 100,000 logins were excluded, which removed only this ID; the next-largest user has 70,028 logins.
 
-All 138 users with at least one ATO login were kept, as account takeovers are rare. A further 10\% of the remaining users was drawn at random (seed 42), stratified by whether the user has any attack-IP login. The resulting sample of 430,609 users and 1,714,382 logins has almost the same positive share and login success rate as its source population.
+All other 4,304,856 users and their 17,243,365 logins are used, including all 141 ATO logins of 138 users. To keep memory within the limits of a laptop, per-user features are computed in batches of users, which gives the same result as a single pass because each feature depends only on the user's own logins.
 
 \subsection{Cleaning and Leakage Control}
 \label{sec:preprocessing}
@@ -116,7 +113,7 @@ Placeholder values (``-'', ``unknown'' and empty strings) were set to missing, w
 
 The data were split by user and by time, so no user appears in two sets and no model is trained on future logins. Splitting by user alone would let the model learn from the test period, and by time alone would expose the test users' behaviour during training.
 
-Users were shuffled with the seed 42 and assigned 60\%, 20\% and 20\% to training, validation and test sets, stratified by whether a user has an ATO or an attack-IP login. A time cut $T$ was placed at the 70th percentile of all login timestamps, 1 November 2020, 16:25:17. The training set holds the training users' logins up to $T$, and the validation and test sets their users' logins after $T$. Training data are used for fitting and baseline statistics, validation data for tuning, model selection and thresholds, and test data once, for the final evaluation. Earlier logins outside the three sets still count as feature history.
+Users were shuffled with the seed 42 and assigned 60\%, 20\% and 20\% to training, validation and test sets, stratified by whether a user has an ATO or an attack-IP login. A time cut $T$ was placed at the 70th percentile of all login timestamps, 1 November 2020, 20:00:46. The training set holds the training users' logins up to $T$, and the validation and test sets their users' logins after $T$. Training data are used for fitting and baseline statistics, validation data for tuning, model selection and thresholds, and test data once, for the final evaluation. Earlier logins outside the three sets still count as feature history.
 
 All 141 ATO logins fall between February and early November 2020, so only eight lie after $T$ and only two of these are in the test set. The main RQ1 results use the user and time split. A separate account-takeover analysis evaluates the models on all logins of the test users, with ATO logins as positives and the same users' genuine logins as negatives; these users are unseen in training, although their logins overlap the training period.
 
@@ -186,7 +183,7 @@ The global variant was added because the uniform prior makes every user with a s
 \subsection{Candidate Models}
 \label{sec:candidates}
 
-Five candidate models were compared. \textbf{Logistic regression} models the log-odds of an attack as a linear function of the features. A \textbf{random forest}~\cite{breiman2001rf} averages many decision trees grown on bootstrap samples. \textbf{LightGBM}~\cite{ke2017lightgbm} grows gradient-boosted trees leaf by leaf with histogram-based split finding. \textbf{Isolation Forest}~\cite{liu2008isolation}, an unsupervised anomaly detector trained on genuine logins only, isolates unusual points with fewer random splits. Logistic regression, random forest and Isolation Forest used median imputation for the six features that are undefined on a first login. \textbf{XGBoost}~\cite{chen2016xgboost} builds an additive model of $K$ regression trees, $\hat{y}_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i)$, by adding one tree at a time to reduce a regularised objective:
+Five candidate models were compared. \textbf{Logistic regression} models the log-odds of an attack as a linear function of the features. A \textbf{random forest}~\cite{breiman2001rf} averages many decision trees grown on bootstrap samples. On the full data the random forest is fitted on a seeded subsample of at most two million training logins, as fitting it on all logins is not feasible on the available hardware. \textbf{LightGBM}~\cite{ke2017lightgbm} grows gradient-boosted trees leaf by leaf with histogram-based split finding. \textbf{Isolation Forest}~\cite{liu2008isolation}, an unsupervised anomaly detector trained on genuine logins only, isolates unusual points with fewer random splits. Logistic regression, random forest and Isolation Forest used median imputation for the six features that are undefined on a first login. \textbf{XGBoost}~\cite{chen2016xgboost} builds an additive model of $K$ regression trees, $\hat{y}_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i)$, by adding one tree at a time to reduce a regularised objective:
 \begin{equation}
 \mathcal{L} = \sum_{i} \ell\big(y_i, \hat{y}_i\big) + \sum_{k=1}^{K} \Omega(f_k),
 \qquad

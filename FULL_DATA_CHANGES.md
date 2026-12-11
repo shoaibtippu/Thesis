@@ -10,7 +10,7 @@ the IP and /24-prefix velocity features, as before.
 
 ---
 
-## Part 1 — Code (already prepared on branch `full-data` in `thesis-implementation`)
+## Part 1 — Code (branch `full-data` in `~/thesis-project`; status 11 Dec 2026: only the `config.yaml` and `src/config.py` edits exist, uncommitted on `master`; the rest is written in Step 0 of `LINUX_CLAUDE_PROMPT.md`)
 
 | File | Change |
 |---|---|
@@ -25,8 +25,8 @@ the IP and /24-prefix velocity features, as before.
 ### Run on the Linux laptop (thesis environment)
 
 ```bash
-cd ~/thesis-implementation
-git fetch origin && git checkout full-data
+cd ~/thesis-project
+git fetch origin && git switch full-data   # create it first if it does not exist (Step 0)
 conda activate thesis
 pytest -q                                   # all tests must pass, including the new batching test
 rm -f models/optuna.db                      # old Optuna study belongs to the sample run
@@ -41,7 +41,7 @@ done
 - `01_data_audit` and `11_cpabe_records` do not need rerunning (raw audit and Synthea records do not depend on the sample).
 - Expected time: most of a day. Model tuning took 43 min on the sample; expect roughly 6–10 h on the full data.
 - Watch memory in `05_features` (raise `user_batches` to 32 if it runs out) and `08_model_selection`.
-- When done, update `results/RESULTS_LOG.md` with the new numbers (the notebooks print them) and commit.
+- When done, update `results/RESULTS_LOG.md` with the new numbers (the notebooks print them) and commit after approval.
 
 ### Check after the run
 - Positive share and login success of the full data should be about 8.39% and 72.73%.
@@ -50,7 +50,7 @@ done
 
 ---
 
-## Part 2 — Thesis changes (folder `MS-CS-Thesis SZABIST Template V1`)
+## Part 2 — Thesis changes (folder `~/Thesis/Thesis`)
 
 Placeholders in `[NEW: …]` must be filled with values from the new `results/RESULTS_LOG.md`.
 Do not change the research questions, objectives, problem statement or contributions.
@@ -95,8 +95,16 @@ Do not change the research questions, objectives, problem statement or contribut
 ### Results chapter (currently excluded, `tex/4.Results.tex`)
 23. Not in the current build. If it is included again later, every number in it and in `tables/*.tex` must be replaced by the new run's tables (`results/latex/`), and figures `eda_novelty_rates`, `rq1_shap_summary`, `rq3_timing_vs_attributes` re-copied from `results/figures/`.
 
-### Presentation (`thesis-implementation/presentation/`)
+### Presentation (`thesis-project/presentation/`, if it exists; not present on 11 Dec 2026)
 24. Slides that mention 1,714,382 logins, 430,609 users, "10% sample" or any RQ1–RQ3 result must be updated from the new run.
+
+### Part 2b — Known text-vs-code differences (change only after approval)
+25. Section 3.8 Evaluation Design (RO4): the code's "easy" misuse level requires a new country, a new ASN, a new device **and a new browser family** (`src/rq2.py`, `DIFFICULTY`). The thesis says only country, ASN and device are new. Suggested: "At the easy level the country, ASN, device and browser are all new to the victim".
+26. Section 3.5.3: "An ablation study is planned in which LightGBM is retrained …" — notebook 08 already runs it (`ablation_feature_groups`). Suggested: "In an ablation study, LightGBM was retrained …".
+27. Section 3.5.3 selection rule: the code treats a recall-at-1%-FPR difference under 0.005 as a tie before using inference speed. Optionally add "(again within 0.005)".
+
+### Coverage of the research questions and objectives
+28. RQ1–RQ3 and RO1–RO5 (Chapter 1) are unchanged and fully covered by the pipeline: RO1/RQ1 → notebooks 07–09; RO2 → 10, 11; RO3/RQ2 → 12; RO4/RQ2 → 12, 12c, 12e (12b and 12d exploratory); RO5/RQ3 → 13. The full-data run strengthens RQ1's "large-scale login data". No new analysis is needed.
 
 ---
 

@@ -44,7 +44,7 @@ start();
 const lane=(t,c,y,h)=>add(`<b>${t}</b>`,`swimlane;startSize=36;rounded=1;arcSize=3;align=left;spacingLeft=14;fontSize=17;fontColor=${c[0]};fillColor=${c[1]};swimlaneFillColor=${c[1]};strokeColor=${c[0]};strokeWidth=1.5;`,0,y,960,h);
 const ov=(c,i,y,ic,t,sub)=>cardT(c,20+i*235,y,200,138,ic,t,sub,{tf:16,sf:13.5});
 lane("A  Risk assessment (machine learning)",P.blue,0,206);
-const a1=ov(P.blue,0,52,"generic_database","Login data","31 M synthesised logins; sampled, cleaned, split by user and time");
+const a1=ov(P.blue,0,52,"generic_database","Login data","31 M synthesised logins; cleaned, split by user and time");
 const a2=ov(P.blue,1,52,"attributes","Features","37 features in 7 groups from each user’s history");
 const a3=ov(P.blue,2,52,"sagemaker_model","Risk model","5 ML models vs Freeman baseline; XGBoost selected");
 const a4=ov(P.blue,3,52,"alarm","Risk level","score → Low, Medium or High (P95 / P99 cut-offs)");
@@ -83,11 +83,11 @@ save("fig_system");
 
 /* ---------- Data preparation ---------- */
 start();
-const steps=[['generic_database','RBA login dataset','31.27 M logins<br>4.30 M users, 2020–21'],['magnifying_glass_2','Audit','catch-all user ID and<br>RTT column removed'],['users','User sampling','10 % of users + all<br>account-takeover users'],['gear','Cleaning and labels','attack = attack IP<br>or account takeover'],['event_time_based','User + time split','split by user, then<br>by a time cut <i>T</i>']];
+const steps=[['generic_database','RBA login dataset','31.27 M logins<br>4.30 M users, 2020–21'],['magnifying_glass_2','Audit','catch-all user ID and<br>RTT column removed'],['users','Catch-all ID removed','all 4.30 M<br>real users kept'],['gear','Cleaning and labels','attack = attack IP<br>or account takeover'],['event_time_based','User + time split','split by user, then<br>by a time cut <i>T</i>']];
 let prev=null,ids=[];steps.forEach((s,i)=>{const b=cardT(P.blue,i*168,0,148,128,...s);if(prev)edge(prev,b);prev=b;ids.push(b)});
 const seg=(v,c,x,w)=>add(v,`rounded=1;arcSize=12;whiteSpace=wrap;fillColor=${c[1]};strokeColor=${c[0]};strokeWidth=1.5;fontColor=#0F172A;fontSize=12;`,x,172,w,58);
 const grp=add("","rounded=1;arcSize=8;fillColor=#F8FAFC;strokeColor=#CBD5E1;dashed=1;",-8,162,800,76);
-const s1=seg('<b>Training · 60 % of users</b><br><span style="color:#475569">logins before <i>T</i> · 723,539 logins</span>',P.blue,0,456);
+const s1=seg('<b>Training · 60 % of users</b><br><span style="color:#475569">logins before <i>T</i> · 7,211,558 logins</span>',P.blue,0,456);
 seg('<b>Validation · 20 %</b><br><span style="color:#475569">logins after <i>T</i></span>',P.amber,468,152);
 const s3=seg('<b>Test · 20 %</b><br><span style="color:#475569">logins after <i>T</i></span>',P.purple,632,152);
 edge(ids[4],grp,{st:'exitX=0.5;exitY=1;entryX=0.94;entryY=0;'});
@@ -109,7 +109,7 @@ save('fig_features');
 
 /* ---------- Risk scoring models ---------- */
 start();
-const tr=cardT(P.blue,0,40,140,128,'generic_database','Training logins','723,539 logins<br>7.7 % attacks');
+const tr=cardT(P.blue,0,40,140,128,'generic_database','Training logins','7,211,558 logins<br>7.7 % attacks');
 const mbox=add('',`rounded=1;arcSize=6;fillColor=${P.orange[1]};strokeColor=${P.orange[0]};strokeWidth=1.5;`,176,0,180,208);
 text('<b>Candidate models</b>',176,4,180,22,'fontSize=13.5;');
 ['Logistic regression','Random forest','XGBoost','LightGBM','Isolation Forest'].forEach((m,i)=>add(m,`rounded=1;arcSize=30;fillColor=#FFFFFF;strokeColor=${P.orange[0]};fontSize=12;fontColor=#0F172A;`,190,32+i*34,152,26));
