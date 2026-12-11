@@ -23,7 +23,7 @@ Figure~\ref{fig:methodology} gives an overview of the methodology in three parts
 \subsection{System and Threat Model}
 \label{sec:system-threat}
 
-Figure~\ref{fig:system-model} shows the four components of the system. \textbf{Clinician users}, doctors and nurses with a role and a department, log in through an \textbf{IoMT device or client}, such as a workstation, tablet or medical device, which fetches records and decrypts them locally. The \textbf{login service with risk engine} checks the credential, computes the login's features, scores it and assigns a risk level. The \textbf{key authority} holds the CP-ABE master key and issues session keys. The \textbf{encrypted record store} serves ciphertexts and never sees a plaintext or a key.
+Figure~\ref{fig:system-model} shows the four components of the system. Clinician users, doctors and nurses with a role and a department, log in through an IoMT device or client, such as a workstation, tablet or medical device, which fetches records and decrypts them locally. The login service with risk engine checks the credential, computes the login's features, scores it and assigns a risk level. The key authority holds the CP-ABE master key and issues session keys. The encrypted record store serves ciphertexts and never sees a plaintext or a key.
 
 \begin{figure}[!htbp]
 \centering
@@ -52,7 +52,7 @@ confidence intervals and paired significance tests (Section~\ref{sec:eval-design
 \section{Data Collection}
 \label{sec:data}
 
-Two data sources were used: a login dataset for the risk model and synthetic patient records for access control.
+Two data sources were used in this thesis, one for each part of the proposed approach. The first is a large login dataset, which is used to train and test the risk model. Each row of this dataset is a single login attempt with its context, such as the network, location and device, and a label that shows whether the login came from an attacker. The second source is a set of synthetic patient records, which are encrypted with CP-ABE and used to test the access control part of the approach. Public or generated data were used because real clinician logins and real patient records cannot be shared for research. Neither source links logins to patients, so this link is simulated by giving each login user a clinician role and a department (Section~\ref{sec:eval-design}).
 
 \subsection{The RBA Login Dataset}
 \label{sec:rba-dataset}
@@ -106,7 +106,7 @@ All other 4,304,856 users and their 17,243,365 logins are used, including all 14
 
 Placeholder values (``-'', ``unknown'' and empty strings) were set to missing, with indicator flags for a missing region, city or device type, since missingness differs between genuine and attack logins. Text was normalised, and browser and operating-system strings were split into a family and a major version so that a routine update does not count as a new browser. The /24 network prefix of each IP address was also derived. No exact duplicates were found, and the rows were sorted by user and timestamp.
 
-\paragraph{Leakage rule.} A model input must be known at the moment of the login, before its outcome. The labels, the outcome of the current login and the identifiers (user ID, IP address and timestamp) are never inputs. The outcome of \emph{earlier} logins may be used, as it is already known.
+\paragraph{Leakage rule.} Data leakage happens when a model is trained with information that would not be available when it makes a real decision. A model with leakage scores well in testing but fails in practice, because the information it relied on is missing at login time. Leakage control removes every such input before training, so the reported results reflect what a deployed login service could achieve. The rule used in this thesis is that a model input must be known at the moment of the login, before its outcome. The labels, the outcome of the current login and the identifiers (user ID, IP address and timestamp) are never inputs. The outcome of \emph{earlier} logins may be used, as it is already known.
 
 \subsection{Data Split}
 \label{sec:split}
@@ -162,7 +162,7 @@ A risk model gives each login a score, higher meaning a more likely attack. The 
 \label{fig:model-pipeline}
 \end{figure}
 
-\subsection{Freeman et al.\ Baseline}
+\subsection{Statistical RBA Baseline}
 \label{sec:freeman}
 
 The baseline is the statistical RBA model of Freeman et al.~\cite{freeman2016you}, as Wiefling et al.\ applied it to this dataset~\cite{wiefling2023pump}. It compares the likelihood of a login's feature values under an attacker with their likelihood under the legitimate user. Following Wiefling et al., the attacker's distribution is approximated by the global distribution over all users.
@@ -178,12 +178,12 @@ where $L_h$ is the number of levels in hierarchy $h$ and $n_u$ is the number of 
 
 Global probabilities are estimated from the training logins and user probabilities from the user's earlier \emph{successful} logins, both with add-$\beta$ smoothing. As in a deployed system, labels are not used, so a successful attack login can enter the history. Smoothing was implemented towards a uniform distribution (Laplace smoothing) and towards the global distribution. Under the uniform prior a short history makes any login look unusual; under the global prior a user without history scores close to neutral.
 
-The global variant was added because the uniform prior makes every user with a short history look unusual, which works against detecting account takeovers. Fourteen combinations of smoothing type, smoothing strength $\beta$ and user prior were scored on validation data, and none served both attack types, so two baselines were retained: \textbf{Freeman-Laplace} (uniform prior, $\beta = 1$), with the highest validation PR-AUC, for the main RQ1 comparison, and \textbf{Freeman-global} (global prior, $\beta = 0.1$), with the highest account-takeover ROC-AUC, for the account-takeover analysis. Both were chosen before any test result was seen. The original papers do not describe their smoothing in enough detail to confirm, so this is not claimed as an exact replication; its global statistics are fitted once on the training logins, and RTT, region and city are not used.
+The global variant was added because the uniform prior makes every user with a short history look unusual, which works against detecting account takeovers. Fourteen combinations of smoothing type, smoothing strength $\beta$ and user prior were scored on validation data, and none served both attack types, so two baselines were retained: Freeman-Laplace (uniform prior, $\beta = 1$), with the highest validation PR-AUC, for the main RQ1 comparison, and Freeman-global (global prior, $\beta = 0.1$), with the highest account-takeover ROC-AUC, for the account-takeover analysis. Both were chosen before any test result was seen. The original papers do not describe their smoothing in enough detail to confirm, so this is not claimed as an exact replication; its global statistics are fitted once on the training logins, and RTT, region and city are not used.
 
 \subsection{Candidate Models}
 \label{sec:candidates}
 
-Five candidate models were compared. \textbf{Logistic regression} models the log-odds of an attack as a linear function of the features. A \textbf{random forest}~\cite{breiman2001rf} averages many decision trees grown on bootstrap samples. On the full data the random forest is fitted on a seeded subsample of at most two million training logins, as fitting it on all logins is not feasible on the available hardware. \textbf{LightGBM}~\cite{ke2017lightgbm} grows gradient-boosted trees leaf by leaf with histogram-based split finding. \textbf{Isolation Forest}~\cite{liu2008isolation}, an unsupervised anomaly detector trained on genuine logins only, isolates unusual points with fewer random splits. Logistic regression, random forest and Isolation Forest used median imputation for the six features that are undefined on a first login. \textbf{XGBoost}~\cite{chen2016xgboost} builds an additive model of $K$ regression trees, $\hat{y}_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i)$, by adding one tree at a time to reduce a regularised objective:
+Five candidate models were compared. Logistic regression models the log-odds of an attack as a linear function of the features. A random forest~\cite{breiman2001rf} averages many decision trees grown on bootstrap samples. On the full data the random forest is fitted on a seeded subsample of at most two million training logins, as fitting it on all logins is not feasible on the available hardware. LightGBM~\cite{ke2017lightgbm} grows gradient-boosted trees leaf by leaf with histogram-based split finding. Isolation Forest~\cite{liu2008isolation}, an unsupervised anomaly detector trained on genuine logins only, isolates unusual points with fewer random splits. Logistic regression, random forest and Isolation Forest used median imputation for the six features that are undefined on a first login. XGBoost~\cite{chen2016xgboost} builds an additive model of $K$ regression trees, $\hat{y}_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i)$, by adding one tree at a time to reduce a regularised objective:
 \begin{equation}
 \mathcal{L} = \sum_{i} \ell\big(y_i, \hat{y}_i\big) + \sum_{k=1}^{K} \Omega(f_k),
 \qquad
@@ -350,7 +350,7 @@ Models, thresholds and policies are fixed on training and validation data, and t
 \end{equation}
 where TPR and FPR are the true- and false-positive rates at the score threshold $\tau$. The difference between model and baseline is tested with a paired bootstrap on the same resamples and, as a secondary check, with the DeLong test for ROC-AUC~\cite{delong1988roc}.
 
-\paragraph{RQ2.} As the login data contain no clinicians, each test user is made a doctor with probability 0.40 and otherwise a nurse, in one of the five departments (seed 42). Three systems are compared on the same logins: \textbf{static CP-ABE} (the policies of Table~\ref{tab:tiers} without risk attributes), \textbf{login-only RBA} (a risk check at login that stops a challenged login and gives an admitted one static access, at the same genuine challenge rate as $T_{\mathrm{LOW}}$) and the proposed \textbf{risk-adaptive CP-ABE}. For tier $t$, let $\mathcal{E}_t^{c}$ be the logins of class $c$ whose credential opens $t$ under static CP-ABE, and $\mathit{open}_t(i)$ indicate whether the evaluated system lets login $i$ decrypt $t$. The attack block rate and the false challenge rate are
+\paragraph{RQ2.} As the login data contain no clinicians, each test user is made a doctor with probability 0.40 and otherwise a nurse, in one of the five departments (seed 42). Three systems are compared on the same logins: static CP-ABE (the policies of Table~\ref{tab:tiers} without risk attributes), login-only RBA (a risk check at login that stops a challenged login and gives an admitted one static access, at the same genuine challenge rate as $T_{\mathrm{LOW}}$) and the proposed risk-adaptive CP-ABE. For tier $t$, let $\mathcal{E}_t^{c}$ be the logins of class $c$ whose credential opens $t$ under static CP-ABE, and $\mathit{open}_t(i)$ indicate whether the evaluated system lets login $i$ decrypt $t$. The attack block rate and the false challenge rate are
 \begin{equation}
 \begin{gathered}
 \mathrm{BR}_t^{c} = \frac{|\{ i \in \mathcal{E}_t^{c} : \mathit{open}_t(i) = 0 \}|}{|\mathcal{E}_t^{c}|}, \quad c \in \{\text{attack IP},\ \text{ATO}\},
